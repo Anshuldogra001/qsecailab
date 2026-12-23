@@ -1,0 +1,259 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import emblem from '../assets/brand/emblem.png';
+import { lab, hero } from '../data/site';
+import { url } from '../lib/url';
+import type { Pub } from '../lib/publications';
+
+interface Props {
+  latest: Pub;
+}
+const { latest } = Astro.props;
+
+// Optional group photo (see src/data/site.ts → hero.heroPhoto).
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const photoEntry = hero.heroPhoto
+  ? Object.entries(photos).find(([p]) => p.endsWith('/' + hero.heroPhoto))
+  : undefined;
+if (hero.heroPhoto && !photoEntry) {
+  throw new Error(`Hero photo "${hero.heroPhoto}" was not found in src/assets/photos/. Check the file name in src/data/site.ts.`);
+}
+const photo = photoEntry?.[1].default;
+// Preload-friendly background for the photo version.
+const photoBg = photo ? await getImage({ src: photo, width: 1920, format: 'webp' }) : undefined;
+---
+
+<section class:list={['hero', 'on-navy', { 'hero--photo': !!photo }]} aria-labelledby="hero-title">
+  {
+    photo && photoBg ? (
+      <div class="hero__photo">
+        <Picture
+          src={photo}
+          alt={hero.heroPhotoAlt}
+          widths={[640, 1024, 1440, 1920]}
+          sizes="100vw"
+          formats={['avif', 'webp']}
+          loading="eager"
+          fetchpriority="high"
+        />
+        {hero.heroPhotoCredit && <span class="hero__credit">{hero.heroPhotoCredit}</span>}
+      </div>
+    ) : (
+      <div class="hero__art" aria-hidden="true">
+        <svg class="hero__orbits" viewBox="0 0 800 800" fill="none">
+          <defs>
+            <linearGradient id="orb-a" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0287F8" />
+              <stop offset="1" stop-color="#571EC8" />
+            </linearGradient>
+            <linearGradient id="orb-b" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#33E4FD" />
+              <stop offset="1" stop-color="#0B5DCC" />
+            </linearGradient>
+          </defs>
+          <g transform="translate(400 400)" stroke-width="1.2">
+            <ellipse rx="380" ry="138" stroke="url(#orb-a)" opacity=".55" transform="rotate(-24)" />
+            <ellipse rx="380" ry="138" stroke="url(#orb-b)" opacity=".45" transform="rotate(36)" />
+            <ellipse rx="300" ry="300" stroke="#ffffff" opacity=".08" />
+            <ellipse rx="386" ry="386" stroke="#ffffff" opacity=".06" stroke-dasharray="2 7" />
+            <circle cx="347" cy="-154" r="4" fill="#33E4FD" stroke="none" opacity=".9" />
+            <circle cx="-305" cy="-224" r="3" fill="#F97BF5" stroke="none" opacity=".8" />
+            <circle cx="-210" cy="279" r="3" fill="#0287F8" stroke="none" opacity=".9" />
+          </g>
+        </svg>
+        <Picture
+          class="hero__emblem"
+          src={emblem}
+          widths={[360, 560, 720, 1000]}
+          sizes="(min-width: 1024px) 560px, 70vw"
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    )
+  }
+
+  <div class="container hero__inner">
+    <a class="new-pill" href={url(`/publications/#${latest.id}`)}>
+      <span class="new-pill__badge">New</span>
+      <span class="new-pill__text">{latest.data.title}</span>
+      <span class="new-pill__arrow" aria-hidden="true">→</span>
+    </a>
+
+    <h1 id="hero-title" class="hero__title">{lab.name}</h1>
+    <p class="hero__tagline">{lab.tagline}</p>
+    <p class="hero__text">
+      QSecAI is a research group in the Department of Computer Science and Engineering at IIT (BHU) Varanasi. We
+      design and formally analyse quantum-safe protocols for <strong>5G and 6G networks</strong>, and study how AI can
+      both strengthen security and be attacked.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--white" href={url('/research/')}>Explore our research</a>
+      <a class="btn btn--ghost-light" href={url('/publications/')}>Publications</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--band);
+    color: var(--on-navy);
+    padding-block: clamp(4rem, 10vw, 8.5rem) clamp(4rem, 9vw, 7.5rem);
+  }
+  :global(:root[data-theme='dark']) .hero { border-bottom: 1px solid var(--line); }
+  /* A soft blue wash from the lower left, like light on the shield. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(60% 80% at 85% 40%, rgba(11, 93, 204, 0.28), transparent 70%),
+      radial-gradient(50% 60% at 0% 110%, rgba(87, 30, 200, 0.22), transparent 70%);
+  }
+  .hero__inner { position: relative; }
+  .hero__inner > * { max-width: 760px; }
+
+  /* ---- Emblem artwork, large and cropped, quiet behind the text ---- */
+  .hero__art {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: max(-300px, calc((100vw - var(--container)) / 2 - 330px));
+    width: min(940px, 72vw);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .hero__orbits { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero__art :global(.hero__emblem) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64%;
+    height: auto;
+    transform: translate(-50%, -50%);
+    opacity: 0.62;
+    filter: saturate(0.85);
+  }
+  /* Fade the artwork into the navy on the side of the text. */
+  .hero__art::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(90deg, var(--band) 0%, rgba(1, 21, 58, 0.7) 26%, rgba(1, 21, 58, 0.1) 55%, rgba(1, 21, 58, 0.25) 100%);
+  }
+  @media (max-width: 1023px) {
+    .hero__art { right: -30vw; width: 92vw; opacity: 0.35; }
+  }
+  @media (max-width: 640px) {
+    .hero__art { top: 18%; right: -44vw; width: 110vw; opacity: 0.22; }
+  }
+
+  /* ---- Photo version: the photo fills the hero, with a dark overlay ---- */
+  .hero__photo { position: absolute; inset: 0; z-index: -1; }
+  .hero__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hero__photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(1, 21, 58, 0.92) 0%, rgba(1, 21, 58, 0.75) 45%, rgba(1, 21, 58, 0.45) 100%);
+  }
+  .hero__credit {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.75rem;
+    z-index: 1;
+    font-size: var(--fs-xs);
+    color: var(--on-navy-2);
+  }
+
+  /* ---- "New" pill ---- */
+  .new-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    max-width: min(100%, 640px);
+    min-height: var(--tap);
+    margin-bottom: var(--space-6);
+    padding: 0.3rem 1rem 0.3rem 0.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  .new-pill:hover { color: #fff; border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.1); }
+  .new-pill__badge {
+    flex: none;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .new-pill__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .new-pill__arrow { flex: none; transition: transform var(--dur) var(--ease); }
+  .new-pill:hover .new-pill__arrow { transform: translateX(3px); }
+  @media (max-width: 640px) {
+    .new-pill { border-radius: var(--radius); align-items: flex-start; padding-block: 0.45rem; }
+    .new-pill__text {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.4;
+    }
+  }
+
+  /* ---- Text ---- */
+  .hero__title {
+    color: #ffffff;
+    font-size: var(--fs-hero);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    max-width: 12.5ch;
+  }
+  .hero__tagline {
+    margin: var(--space-5) 0 0;
+    color: var(--cyan);
+    font-size: clamp(1.25rem, 2.1vw, 1.625rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .hero__text {
+    margin: var(--space-5) 0 0;
+    max-width: 60ch;
+    color: var(--on-navy-2);
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+  .hero__text strong { color: #ffffff; font-weight: 700; }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+  .hero__actions .btn { min-height: 48px; padding-inline: 1.5rem; font-size: 1.0625rem; }
+</style>

@@ -1,0 +1,95 @@
+---
+// Horizontally scrolling row of people, with arrow buttons.
+import type { CollectionEntry } from 'astro:content';
+import PersonTile from './PersonTile.astro';
+
+interface Props {
+  people: CollectionEntry<'people'>[];
+  label: string;
+}
+const { people, label } = Astro.props;
+---
+
+<div class="team-row" data-team-row>
+  <ul class="team-row__track" aria-label={label} tabindex="0">
+    {
+      people.map((p) => (
+        <li>
+          <PersonTile person={p} />
+        </li>
+      ))
+    }
+  </ul>
+  <div class="team-row__controls" hidden data-controls>
+    <p class="team-row__hint">Scroll sideways or use the arrows to see the whole team.</p>
+    <div class="team-row__btns">
+      <button type="button" class="team-row__btn" data-prev aria-label="Scroll team list left">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <button type="button" class="team-row__btn" data-next aria-label="Scroll team list right">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-team-row]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.team-row__track')!;
+    const controls = root.querySelector<HTMLElement>('[data-controls]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      const overflow = track.scrollWidth > track.clientWidth + 2;
+      controls.hidden = !overflow;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    const step = () => Math.max(220, track.clientWidth * 0.8);
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: reduce.matches ? 'auto' : 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: reduce.matches ? 'auto' : 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
+  });
+</script>
+
+<style>
+  .team-row__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(160px, 21%, 220px);
+    gap: clamp(1rem, 2vw, 1.5rem);
+    margin: 0;
+    padding: 0 0 0.75rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .team-row__track > li { scroll-snap-align: start; }
+  .team-row__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+  .team-row__controls[hidden] { display: none; }
+  .team-row__hint { margin: 0; color: var(--muted); font-size: var(--fs-small); }
+  .team-row__btns { display: flex; gap: 0.5rem; }
+  .team-row__btn {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .team-row__btn:hover:not(:disabled) { border-color: var(--text); }
+  .team-row__btn:disabled { opacity: 0.4; cursor: default; }
+</style>

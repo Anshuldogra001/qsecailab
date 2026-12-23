@@ -1,0 +1,533 @@
+# PUBLICATIONS
+# -----------------------------------------------------------------------------
+# One entry per paper. The newest paper (by year, then by its order in this
+# file) is shown in the "New" pill on the home page, so add new papers at the
+# TOP of their section.
+#
+# Fields
+#   id        Unique short code, e.g. J20 or C30. Never reuse one.
+#   type      journal | conference | chapter
+#   title     Full title
+#   authors   List of names, in order. Write the lab head's name in full as
+#             "Awaneesh Kumar Yadav"; it is shown in bold automatically.
+#   venue     Journal, conference or book title
+#   year      Number, or leave it out if not known
+#   themes    One or more of: pqc, 5g6g, ai, privacy
+#   doi       Only the DOI itself (10.xxxx/...), not a link. Leave it out if none.
+#   Optional: location, volume, number, pages, article, publisher, note
+# -----------------------------------------------------------------------------
+
+# ===== Journal articles =====================================================
+
+- id: J1
+  type: journal
+  title: A Provably Secure Multifactor Authentication and Key Exchange Protocol with Anonymity for Next-Generation IoT
+  authors: [Awaneesh Kumar Yadav, Ravi Kumar, An Braeken, Madhusanka Liyanage]
+  venue: IEEE Transactions on Network and Service Management
+  year: 2026
+  doi: 10.1109/TNSM.2026.3696671
+  themes: [privacy]
+
+- id: J2
+  type: journal
+  title: A Provably Secure Lightweight Three-Factor 5G-AKA Authentication Protocol Relying on an Extendable Output Function
+  authors: [Awaneesh Kumar Yadav, An Braeken, Madhusanka Liyanage]
+  venue: IEEE Transactions on Network and Service Management
+  volume: "23"
+  pages: 2396–2414
+  year: 2026
+  doi: 10.1109/TNSM.2026.3656167
+  themes: [5g6g]
+
+- id: J3
+  type: journal
+  title: An Improved and Provably Secure EDHOC Protocol Supporting the Extended Canetti–Krawczyk (eCK) Security Model
+  authors: [Awaneesh Kumar Yadav, Madhusanka Liyanage, An Braeken]
+  venue: IEEE Transactions on Network and Service Management
+  volume: "23"
+  pages: 4724–4736
+  year: 2026
+  doi: 10.1109/TNSM.2026.3690530
+  themes: [privacy]
+
+- id: J4
+  type: journal
+  title: A Practical Transition to Post-Quantum Security in 5G-AKA
+  authors: [An Braeken, Awaneesh Kumar Yadav, Jorge Munilla]
+  venue: IEEE Transactions on Information Forensics and Security
+  volume: "20"
+  pages: 13071–13084
+  year: 2025
+  doi: 10.1109/TIFS.2025.3632234
+  themes: [pqc, 5g6g]
+
+- id: J5
+  type: journal
+  title: Cryptanalysis of Post-Quantum Key Exchange Schemes Based on the Hardness of the Inhomogeneous Small Integer Solution (ISIS) Problem
+  authors: [An Braeken, Awaneesh Kumar Yadav]
+  venue: IEEE Transactions on Consumer Electronics
+  year: 2025
+  doi: 10.1109/TCE.2025.3633324
+  themes: [pqc]
+
+- id: J6
+  type: journal
+  title: Efficient Privacy-Preserving 5G Authentication and Key Agreement for Applications (5G-AKMA) in Multi-access Edge Computing
+  authors: [Awaneesh Kumar Yadav, An Braeken]
+  venue: IEEE Transactions on Network and Service Management
+  year: 2025
+  doi: 10.1109/TNSM.2025.3635876
+  themes: [5g6g, privacy]
+
+- id: J7
+  type: journal
+  title: A Practical Approach to Transitioning 5G-AKA Toward Fully and Hybrid Post-Quantum Security for 5G and Beyond Communication
+  authors: [Eshika Choudhary, Awaneesh Kumar Yadav, Ravi Kumar, Madhusanka Liyanage]
+  venue: IEEE Open Journal of the Communications Society
+  volume: "7"
+  pages: 2980–2999
+  year: 2026
+  doi: 10.1109/OJCOMS.2026.3677962
+  themes: [pqc, 5g6g]
+
+- id: J8
+  type: journal
+  title: Blockchain-Based Cross-Operator Network Slice Authentication Protocol for 5G Communication
+  authors: [Awaneesh Kumar Yadav, Shalitha Wijethilaka, Madhusanka Liyanage]
+  venue: IEEE Transactions on Network and Service Management
+  volume: "22"
+  number: "4"
+  pages: 3106–3119
+  year: 2025
+  doi: 10.1109/TNSM.2025.3562874
+  themes: [5g6g]
+
+- id: J9
+  type: journal
+  title: "SKAP-NS: A Symmetric Key-Based Authentication Protocol for 5G Network Slicing"
+  authors: [Awaneesh Kumar Yadav]
+  venue: IEEE Transactions on Industrial Informatics
+  volume: "20"
+  number: "11"
+  pages: 13363–13372
+  year: 2024
+  doi: 10.1109/TII.2024.3435535
+  themes: [5g6g]
+
+- id: J10
+  type: journal
+  title: "iVFAS: An Improved Vehicle-to-Fog Authentication System for Secure and Efficient Fog-Based Road Condition Monitoring"
+  authors: [Awaneesh Kumar Yadav, Mohammad Shojafar, An Braeken]
+  venue: IEEE Transactions on Vehicular Technology
+  volume: "73"
+  number: "9"
+  pages: 12570–12584
+  year: 2024
+  doi: 10.1109/TVT.2024.3390607
+  themes: [privacy]
+
+- id: J11
+  type: journal
+  title: Blockchain-Based Secure Authentication and Authorization Framework for Robust 5G Network Slicing
+  authors: [Shalitha Wijethilaka, Awaneesh Kumar Yadav, An Braeken, Madhusanka Liyanage]
+  venue: IEEE Transactions on Network and Service Management
+  volume: "21"
+  number: "4"
+  pages: 3988–4005
+  year: 2024
+  doi: 10.1109/TNSM.2024.3416418
+  themes: [5g6g, privacy]
+
+- id: J12
+  type: journal
+  title: A Secure Authentication Protocol for IoT-WLAN Using EAP Framework
+  authors: [Awaneesh Kumar Yadav, Manoj Misra, Pradumn Kumar Pandey, Pasika Ranaweera, Madhusanka Liyanage, Neeraj Kumar]
+  venue: IEEE Transactions on Dependable and Secure Computing
+  volume: "22"
+  number: "1"
+  pages: 49–65
+  year: 2024
+  doi: 10.1109/TDSC.2024.3388467
+  themes: [privacy]
+
+- id: J13
+  type: journal
+  title: "iZKP-AKA: A Secure and Improved ZKP-AKA Protocol for Sustainable Healthcare"
+  authors: [Shubham Kumar, Kanhaiya Kumar, Awaneesh Kumar Yadav, Abhishek Anand, An Braeken, Manoj Misra]
+  venue: Computers and Electrical Engineering
+  volume: "122"
+  article: "109886"
+  year: 2025
+  doi: 10.1016/j.compeleceng.2024.109886
+  themes: [privacy]
+
+- id: J14
+  type: journal
+  title: "Blockchain-Based Self-Sovereign Identity: Taking Control of Identity in Federated Learning"
+  authors: [Engin Zeydan, Luis Blanco, Josep Mangues-Bafalluy, Suayb S. Arslan, Yekta Turk, Awaneesh Kumar Yadav, Madhusanka Liyanage]
+  venue: IEEE Open Journal of the Communications Society
+  volume: "5"
+  pages: 5764–5781
+  year: 2024
+  doi: 10.1109/OJCOMS.2024.3449692
+  themes: [privacy]
+
+- id: J15
+  type: journal
+  title: An Enhanced Cross Network-Slice Authentication Protocol for 5G
+  authors: [Awaneesh Kumar Yadav, Shalitha Wijethilaka, An Braeken, Manoj Misra, Madhusanka Liyanage]
+  venue: IEEE Transactions on Sustainable Computing
+  volume: "8"
+  number: "4"
+  pages: 555–573
+  year: 2023
+  doi: 10.1109/TSUSC.2023.3283615
+  themes: [5g6g]
+
+- id: J16
+  type: journal
+  title: Symmetric Key Based Authentication and Key Agreement Scheme Resistant Against Semi-Trusted Third Party for Fog and Dew Computing
+  authors: [Awaneesh Kumar Yadav, An Braeken, Manoj Misra]
+  venue: The Journal of Supercomputing
+  volume: "79"
+  pages: 11261–11299
+  year: 2023
+  doi: 10.1007/s11227-023-05064-y  # from Crossref (see CONTENT-TODO.md)
+  themes: [privacy]
+
+- id: J17
+  type: journal
+  title: A Novel Authentication Protocol for 5G gNodeBs in Service Migration Scenarios of MEC
+  authors: [Pasika Ranaweera, Awaneesh Kumar Yadav, Anca Delia Jurcut, Madhusanka Liyanage]
+  venue: IEEE Transactions on Dependable and Secure Computing
+  volume: "21"
+  number: "4"
+  pages: 2930–2948
+  year: 2023
+  doi: 10.1109/TDSC.2023.3320647
+  themes: [5g6g]
+
+- id: J18
+  type: journal
+  title: An EAP-Based Mutual Authentication Protocol for WLAN-Connected IoT Devices
+  authors: [Awaneesh Kumar Yadav, Manoj Misra, Pradumn Kumar Pandey, Madhusanka Liyanage]
+  venue: IEEE Transactions on Industrial Informatics
+  volume: "19"
+  number: "2"
+  pages: 1343–1355
+  year: 2022
+  themes: [privacy]
+
+- id: J19
+  type: journal
+  title: An Improved and Provably Secure Symmetric-Key Based 5G-AKA Protocol
+  authors: [Awaneesh Kumar Yadav, Manoj Misra, Pradumn Kumar Pandey, An Braeken, Madhusanka Liyanage]
+  venue: Computer Networks
+  volume: "218"
+  article: "109400"
+  year: 2022
+  doi: 10.1016/j.comnet.2022.109400
+  themes: [5g6g]
+
+# ===== Conference papers ====================================================
+
+- id: C1
+  type: conference
+  title: "FedMamba-V2X: A Federated Mamba-LLM Ensemble for Vehicular Intrusion Detection"
+  authors: [Abhinav Dogra, Awaneesh Kumar Yadav, Pradumn Kumar Pandey, An Braeken]
+  venue: GaLM Workshop at ACM CIKM 2026
+  location: Rome, Italy
+  year: 2026
+  themes: [ai, privacy]
+
+- id: C2
+  type: conference
+  title: A Novel Quantum-Resilient Authentication Framework for 6G Metaverse Environments
+  authors: [Ravi Kumar, Onkar Garg, Awaneesh Kumar Yadav, Pradumn Kumar Pandey, Manoj Misra, An Braeken]
+  venue: IEEE MASS 2026
+  location: Hong Kong
+  year: 2026
+  themes: [pqc, 5g6g]
+
+- id: C3
+  type: conference
+  title: A Provably Secure Authentication and Key Agreement Protocol for 5G and Beyond Network Slices Supporting Cross-Slice Authentication
+  authors: [Yash Pasrich, Awaneesh Kumar Yadav, Manoj Misra, Mohammad Shojafar]
+  venue: IEEE CSCN 2026
+  location: London, UK
+  year: 2026
+  themes: [5g6g]
+
+- id: C4
+  type: conference
+  title: Practical Evaluation of ML-KEM and FrodoKEM for Post-Quantum Secure Cross-Network Slice Authentication in 5G Network Slicing
+  authors: [Ritam Dutta, Rudra Pratap Singh, Sushant Wayal, Awaneesh Kumar Yadav, Onkar Garg, Manoj Misra]
+  venue: IEEE CSCN 2026
+  location: London, UK
+  year: 2026
+  themes: [pqc, 5g6g]
+
+- id: C5
+  type: conference
+  title: Zero-Touch Mobility Data Governance with Differential Privacy in ZSM-Based Vehicular Edge Services
+  authors: [Vishal Kumar, Awaneesh Kumar Yadav, Pradumn Kumar Pandey, Manoj Misra, Madhusanka Liyanage, An Braeken]
+  venue: ACM ASIACCS 2026
+  note: Poster
+  year: 2026
+  themes: [privacy]
+
+- id: C6
+  type: conference
+  title: Security Evaluations of Post-Quantum Cryptographic Primitives Against Quantum and AI-Based Attacks
+  authors: [Abdullah Aydeger, Engin Zeydan, Awaneesh Kumar Yadav, Madhusanka Liyanage]
+  venue: IEEE ICC 2026
+  location: Glasgow, UK
+  year: 2026
+  themes: [pqc, ai]
+
+- id: C7
+  type: conference
+  title: "Post-Quantum Public Key Infrastructures: Hybrid Certificates, Cryptographic Combiners, and Migration Strategies"
+  authors: [Abdullah Aydeger, Engin Zeydan, Awaneesh Kumar Yadav, Madhusanka Liyanage]
+  venue: IEEE CCNC 2026
+  location: Las Vegas, USA
+  year: 2026
+  doi: 10.1109/ccnc65079.2026.11366420  # from Crossref (see CONTENT-TODO.md)
+  themes: [pqc]
+
+- id: C8
+  type: conference
+  title: Post-Quantum Resistant Key Exchange Protocol for SSH Transport Layer Using SplitKEM
+  authors: [Onkar Garg, Awaneesh Kumar Yadav, Ravi Kumar, Atul Anand, Sugata Gangopadhyay]
+  venue: IEEE CSNet
+  location: Abu Dhabi, UAE
+  # Year not stated on the source. See CONTENT-TODO.md.
+  themes: [pqc]
+
+- id: C9
+  type: conference
+  title: A Secure D2D 5G-AKA Protocol with Anonymity Resistance and Perfect Forward Secrecy
+  authors: [Shivam Patel, Ravi Kumar, Awaneesh Kumar Yadav, Manoj Misra]
+  venue: IEEE MASS 2025
+  location: Chicago, USA
+  year: 2025
+  doi: 10.1109/mass66014.2025.00116  # from Crossref (see CONTENT-TODO.md)
+  themes: [5g6g, privacy]
+
+- id: C10
+  type: conference
+  title: Post-Quantum Secure Lattice-Based 5G-AKA Protocol Resistant to Malicious Serving Networks with Perfect Forward Secrecy
+  authors: [Awaneesh Kumar Yadav, Eshika Choudhary, Onkar Garg, Madhusanka Liyanage]
+  venue: IEEE CNS 2025
+  location: Avignon, France
+  pages: 1–9
+  year: 2025
+  doi: 10.1109/cns66487.2025.11194958  # from Crossref (see CONTENT-TODO.md)
+  themes: [pqc, 5g6g]
+
+- id: C11
+  type: conference
+  title: A Post-Quantum Secured Authentication Protocol for the Metaverse
+  authors: [Awaneesh Kumar Yadav]
+  venue: IEEE ICC 2025
+  location: Montreal, Canada
+  pages: 4890–4895
+  year: 2025
+  doi: 10.1109/icc52391.2025.11161686  # from Crossref (see CONTENT-TODO.md)
+  themes: [pqc]
+
+- id: C12
+  type: conference
+  title: A Provably Secure Post-Quantum Based EDHOC Protocol
+  authors: [Awaneesh Kumar Yadav, Mohammad Shojafar, An Braeken]
+  venue: IEEE CCNC 2025
+  location: Las Vegas, USA
+  year: 2025
+  doi: 10.1109/CCNC54725.2025.10976053
+  themes: [pqc]
+
+- id: C13
+  type: conference
+  title: Securing IoT with Resilient Cloud-Edge Continuum
+  authors: [Engin Zeydan, Awaneesh Kumar Yadav, Pasika Ranaweera, Madhusanka Liyanage]
+  venue: ICCNS 2024
+  location: Dubrovnik, Croatia
+  year: 2024
+  doi: 10.1109/ICCNS62192.2024.10776405
+  themes: [5g6g]
+
+- id: C14
+  type: conference
+  title: Privacy-Preserving Federated Learning Framework for Open Radio Access Networks (O-RAN)
+  authors: [Shalitha Wijethilaka, Awaneesh Kumar Yadav, An Braeken, Madhusanka Liyanage]
+  venue: IEEE GLOBECOM 2024
+  location: Cape Town, South Africa
+  year: 2024
+  doi: 10.1109/GLOBECOM52923.2024.10901104
+  themes: [privacy, ai, 5g6g]
+
+- id: C15
+  type: conference
+  title: An Enhanced Authentication Protocol for IoT-AmI Environment
+  authors: [Shree Chand Khichar, Awaneesh Kumar Yadav, Manoj Misra, Brij B. Gupta]
+  venue: IWCMC 2024
+  location: Ayia Napa, Cyprus
+  year: 2024
+  doi: 10.1109/IWCMC61514.2024.10592483
+  themes: [privacy]
+
+- id: C16
+  type: conference
+  title: "Towards a Quantum-Resilient Future: Strategies for Transitioning to Post-Quantum Cryptography"
+  authors: [Abdullah Aydeger, Engin Zeydan, Awaneesh Kumar Yadav, Kasun T. Hemachandra, Madhusanka Liyanage]
+  venue: NoF 2024
+  location: Castelldefels, Spain
+  year: 2024
+  doi: 10.1109/NoF62948.2024.10741441
+  themes: [pqc]
+
+- id: C17
+  type: conference
+  title: Advancing Security for 6G Smart Networks and Services
+  authors: [Madhusanka Liyanage, Pawani Porambage, Engin Zeydan, Thulitha Senevirathna, Yushan Siriwardhana, Awaneesh Kumar Yadav, Bartlomiej Siniarski]
+  venue: EuCNC/6G Summit 2024
+  location: Antwerp, Belgium
+  year: 2024
+  doi: 10.1109/EuCNC/6GSummit60053.2024.10597131
+  themes: [5g6g]
+
+- id: C18
+  type: conference
+  title: "PSLP-5G: A Provably Secure and Lightweight Protocol for 5G Communication"
+  authors: [Awaneesh Kumar Yadav, Pradumn Kumar Pandey, Kuljeet Kaur, Satinder Singh, Abbas Bradai]
+  venue: IEEE ICC 2023
+  location: Rome, Italy
+  year: 2023
+  doi: 10.1109/ICC45041.2023.10279330
+  themes: [5g6g]
+
+- id: C19
+  type: conference
+  title: A Provably Secure and Efficient 5G-AKA Authentication Protocol Using Blockchain
+  authors: [Awaneesh Kumar Yadav, An Braeken, Manoj Misra, Madhusanka Liyanage]
+  venue: IEEE CCNC 2023
+  location: Las Vegas, USA
+  pages: 1110–1115
+  year: 2023
+  doi: 10.1109/CCNC51644.2023.10059918
+  themes: [5g6g]
+
+- id: C20
+  type: conference
+  title: Blockchain-Based Decentralized Multi-Party Certificate Management Framework
+  authors: [Shalitha Wijethilaka, Awaneesh Kumar Yadav, An Braeken, Madhusanka Liyanage]
+  venue: IEEE TrustCom 2023
+  location: Exeter, UK
+  year: 2023
+  doi: 10.1109/TrustCom60117.2023.00186
+  themes: [privacy]
+
+- id: C21
+  type: conference
+  title: A Secure Blockchain-Based Authentication and Key Agreement Protocol for 5G Roaming
+  authors: [Awaneesh Kumar Yadav, An Braeken, Manoj Misra, Madhusanka Liyanage]
+  venue: IEEE TrustCom 2023
+  location: Exeter, UK
+  year: 2023
+  doi: 10.1109/TrustCom60117.2023.00181
+  themes: [5g6g]
+
+- id: C22
+  type: conference
+  title: A Blockchain-Based Authentication Protocol for Metaverse Environments Using a Zero-Knowledge Proof
+  authors: [Awaneesh Kumar Yadav, An Braeken, Mika Ylianttila, Madhusanka Liyanage]
+  venue: IEEE MetaCom 2023
+  location: Kyoto, Japan
+  year: 2023
+  doi: 10.1109/MetaCom57706.2023.00053
+  themes: [privacy]
+
+- id: C23
+  type: conference
+  title: "LEMAP: A Lightweight EAP-Based Mutual Authentication Protocol for IEEE 802.11 WLAN"
+  authors: [Awaneesh Kumar Yadav, Manoj Misra, Pradumn Kumar Pandey, Kuljeet Kaur, Sahil Garg, Madhusanka Liyanage]
+  venue: IEEE ICC 2022
+  location: Seoul, South Korea
+  pages: 692–697
+  year: 2022
+  doi: 10.1109/ICC45855.2022.9839094
+  themes: [privacy]
+
+- id: C24
+  type: conference
+  title: A Provably Secure ECC-Based Multi-Factor 5G-AKA Authentication Protocol
+  authors: [Awaneesh Kumar Yadav, Manoj Misra, Pradumn Kumar Pandey, Kuljeet Kaur, Sahil Garg, Xi Chen]
+  venue: IEEE GLOBECOM 2022
+  location: Rio de Janeiro, Brazil
+  pages: 516–521
+  year: 2022
+  doi: 10.1109/GLOBECOM48099.2022.10001345
+  themes: [5g6g]
+
+- id: C25
+  type: conference
+  title: Service Migration Authentication Protocol for MEC
+  authors: [Pasika Ranaweera, Awaneesh Kumar Yadav, Madhusanka Liyanage, Anca Delia Jurcut]
+  venue: IEEE GLOBECOM 2022
+  location: Rio de Janeiro, Brazil
+  pages: 5493–5498
+  year: 2022
+  doi: 10.1109/globecom48099.2022.10001261  # from Crossref (see CONTENT-TODO.md)
+  themes: [5g6g]
+
+- id: C26
+  type: conference
+  title: Secure and User Efficient EAP-Based Authentication Protocol for IEEE 802.11 Wireless LANs
+  authors: [Awaneesh Kumar Yadav, Manoj Misra, Madhusanka Liyanage, Gaurav Varshney]
+  venue: IEEE MASS 2020
+  location: Delhi, India
+  pages: 576–584
+  year: 2020
+  doi: 10.1109/mass50613.2020.00076  # from Crossref (see CONTENT-TODO.md)
+  themes: [privacy]
+
+- id: C27
+  type: conference
+  title: Secure Key Management and Authentication Protocol for Virtual-BBU in C-RAN
+  authors: [Awaneesh Kumar Yadav, Byomakesh Mahapatra, Ashok Kumar Turuk]
+  venue: ViTECoN 2019
+  pages: 1–5
+  year: 2019
+  themes: [5g6g]
+
+- id: C28
+  type: conference
+  title: Multi-Layer Authentication and Key Agreement Protocol for Secured Data Transmission in C-RAN Protocols
+  authors: [Awaneesh Kumar Yadav, Byomakesh Mahapatra, Shailesh Kumar, Ashok Kumar Turuk]
+  venue: IEEE INDICON 2018
+  location: India
+  pages: 1–6
+  year: 2018
+  themes: [5g6g]
+
+- id: C29
+  type: conference
+  title: "H-RAN: An Approach Toward Cloud-RAN Load Balancing"
+  authors: [Byomakesh Mahapatra, Ashok Kumar Turuk, Niranjan Ray, Awaneesh Kumar Yadav, Shailesh Kumar]
+  venue: ICIT 2018
+  pages: 216–220
+  year: 2018
+  themes: [5g6g]
+
+# ===== Book chapters ========================================================
+
+- id: BK1
+  type: chapter
+  title: Privacy Preservation and Authentication Protocol for BBU-Pool in C-RAN Architecture
+  authors: [Byomakesh Mahapatra, Awaneesh Kumar Yadav, Shailesh Kumar, Ashok Kumar Turuk]
+  venue: Safety, Security, and Reliability of Robotic Systems
+  publisher: CRC Press
+  pages: 181–193
+  year: 2020
+  doi: 10.1201/9781003031352-12  # from Crossref (see CONTENT-TODO.md)
+  themes: [5g6g, privacy]

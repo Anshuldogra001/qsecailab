@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { join } from '../data/join';
+import { lab } from '../data/site';
+import { url } from '../lib/url';
+
+const mailto = `mailto:${lab.email}?subject=${encodeURIComponent(join.emailSubject)}`;
+---
+
+<BaseLayout
+  title="Join the lab"
+  description="PhD and project positions at the QSecAI lab, IIT (BHU) Varanasi: post-quantum cryptography, 5G/6G security, QKD, zero-knowledge proofs and AI for security."
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">Join the lab</p>
+      <h1>{join.open ? join.headline : 'Join the lab'}</h1>
+      <p class="lead">
+        {join.open ? join.summary : 'There are no openings at the moment. You are welcome to write to us about future positions.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container join">
+      <div class="join__main">
+        <section aria-labelledby="areas-t">
+          <h2 id="areas-t">Research areas</h2>
+          <ul class="areas">{join.areas.map((a) => <li>{a}</li>)}</ul>
+          <p class="more"><a href={url('/research/')}>Read about our research themes</a></p>
+        </section>
+
+        <div class="positions">
+          <section class="pos" aria-labelledby="phd-t">
+            <h2 id="phd-t">PhD</h2>
+            <p>{join.phd}</p>
+          </section>
+          <section class="pos" aria-labelledby="proj-t">
+            <h2 id="proj-t">Project positions</h2>
+            <p>{join.project}</p>
+            <p><a href={url('/projects/#anrf-slicing-auth')}>About the ANRF project</a></p>
+          </section>
+        </div>
+      </div>
+
+      <aside class="apply" aria-labelledby="apply-t">
+        <h2 id="apply-t">How to apply</h2>
+        <p>Send these by email to <strong>{lab.email}</strong>:</p>
+        <ol>{join.send.map((s) => <li>{s}</li>)}</ol>
+        <a class="btn" href={mailto}>Email the lab head</a>
+        <p class="muted small">Email is the preferred way to get in touch.</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .join {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+  @media (max-width: 900px) { .join { grid-template-columns: 1fr; } }
+  h2 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); margin-bottom: var(--space-4); }
+  .areas { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); }
+  .areas li { padding: 0.8rem 0; border-bottom: 1px solid var(--line-strong); font-weight: 600; }
+  .more { margin-top: var(--space-4); }
+  .positions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); margin-top: var(--space-7); }
+  @media (max-width: 640px) { .positions { grid-template-columns: 1fr; } }
+  .pos { padding: var(--space-5); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+  .pos h2 { font-size: 1.25rem; margin-bottom: var(--space-3); }
+  .pos p { color: var(--text-2); }
+  .apply {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--band);
+    color: var(--on-navy-2);
+  }
+  @media (max-width: 900px) { .apply { position: static; } }
+  .apply h2 { color: #fff; margin: 0; }
+  .apply p { margin: 0; }
+  .apply strong { color: #fff; overflow-wrap: anywhere; }
+  .apply ol { margin: 0; padding-left: 1.2em; color: #fff; }
+  .apply li + li { margin-top: 0.3em; }
+  .apply .btn { margin-top: var(--space-3); }
+  .apply :global(:focus-visible) { outline-color: var(--cyan); }
+  .apply .muted { color: var(--on-navy-muted); }
+  .small { font-size: var(--fs-small); }
+</style>

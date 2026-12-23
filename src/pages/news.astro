@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getNews, formatDate } from '../lib/data';
+import { url, isExternal } from '../lib/url';
+
+const news = await getNews();
+const kindLabel = { paper: 'Paper', talk: 'Talk', visit: 'Visit', grant: 'Grant', people: 'People' } as const;
+const years = [...new Set(news.map((n) => n.data.date.slice(0, 4)))];
+---
+
+<BaseLayout title="News" description="News from the QSecAI lab: papers, invited talks, research visits and grants.">
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">News</p>
+      <h1>News</h1>
+      <p class="lead">Papers, talks, research visits and grants, newest first.</p>
+      <p class="rss"><a href={url('/rss.xml')}>Follow by RSS</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container news">
+      {
+        years.map((y) => (
+          <section aria-labelledby={`n-${y}`} class="news-year">
+            <h2 id={`n-${y}`}>{y}</h2>
+            <ol>
+              {news
+                .filter((n) => n.data.date.startsWith(y))
+                .map((n) => (
+                  <li id={n.id}>
+                    <time datetime={n.data.date}>{formatDate(n.data.date)}</time>
+                    <div>
+                      <span class:list={['kind', `kind--${n.data.kind}`]}>{kindLabel[n.data.kind]}</span>
+                      <h3>
+                        {n.data.link ? (
+                          <a href={url(n.data.link)} rel={isExternal(n.data.link) ? 'noopener' : undefined}>
+                            {n.data.title}
+                          </a>
+                        ) : (
+                          n.data.title
+                        )}
+                      </h3>
+                      {n.data.body && <p>{n.data.body}</p>}
+                    </div>
+                  </li>
+                ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rss { margin-top: var(--space-3); font-weight: 600; }
+  .rss a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .news { max-width: 900px; }
+  .news-year + .news-year { margin-top: var(--space-7); }
+  .news-year h2 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); margin-bottom: var(--space-3); }
+  ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); }
+  li {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--line-strong);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  time { color: var(--muted); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
+  .kind {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    padding: 0.05rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: var(--theme-blue-soft);
+    color: var(--theme-blue-ink);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .kind--visit { background: var(--theme-violet-soft); color: var(--theme-violet-ink); }
+  .kind--people, .kind--grant { background: var(--theme-gold-soft); color: var(--theme-gold-ink); }
+  h3 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; }
+  h3 a { color: var(--text); }
+  h3 a:hover { color: var(--link); }
+  li p { margin: 0.4rem 0 0; color: var(--text-2); }
+  @media (max-width: 560px) {
+    li { grid-template-columns: 1fr; gap: 0.25rem; }
+  }
+</style>

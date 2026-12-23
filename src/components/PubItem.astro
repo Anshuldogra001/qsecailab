@@ -1,0 +1,196 @@
+---
+import { type Pub, typeLabels, citationLine, doiUrl, toBibtex, LAB_HEAD_NAME } from '../lib/publications';
+
+interface Props {
+  pub: Pub;
+  bibKeys?: Map<string, string>;
+  headingLevel?: 'h3' | 'h4';
+  /** Used by the filters on the Publications page */
+  attrs?: Record<string, string>;
+  hidden?: boolean;
+  showThemes?: boolean;
+  themeNames?: Record<string, string>;
+  /** Small label shown above the title */
+  badge?: string;
+}
+const { pub, bibKeys, headingLevel = 'h3', attrs = {}, hidden = false, showThemes = false, themeNames = {}, badge } = Astro.props;
+const d = pub.data;
+const Heading = headingLevel;
+const bib = toBibtex(pub, bibKeys);
+const bibId = `bib-${pub.id}`;
+---
+
+<li class="pub" id={pub.id} data-type={d.type} {...attrs} hidden={hidden}>
+  <div class="pub__main">
+    {badge && <p class="pub__badge">{badge}</p>}
+    <Heading class="pub__title">{d.title}</Heading>
+    <p class="pub__authors">
+      {
+        d.authors.map((a, i) => (
+          <>
+            {a === LAB_HEAD_NAME ? <strong class="lab-head">{a}</strong> : <span>{a}</span>}
+            {i < d.authors.length - 1 ? ', ' : ''}
+          </>
+        ))
+      }
+    </p>
+    <p class="pub__venue">{citationLine(pub)}</p>
+    <p class="pub__meta">
+      <span class:list={['pub__type', `pub__type--${d.type}`]}>{typeLabels[d.type]}</span>
+      {d.year ? <span>{d.year}</span> : <span class="muted">Year not listed</span>}
+      {d.note && <span>{d.note}</span>}
+      {showThemes && d.themes.map((t) => <span class="pub__theme">{themeNames[t] ?? t}</span>)}
+    </p>
+  </div>
+  <div class="pub__tools">
+    {
+      d.doi && (
+        <a class="tool-btn" href={doiUrl(d.doi)} rel="noopener" aria-label={`DOI ${d.doi}: ${d.title}`}>
+          DOI
+        </a>
+      )
+    }
+    <button
+      type="button"
+      class="tool-btn bib-toggle"
+      aria-expanded="false"
+      aria-controls={bibId}
+      aria-label={`BibTeX for: ${d.title}`}
+    >
+      BibTeX
+    </button>
+  </div>
+  <div class="pub__bib" id={bibId} hidden>
+    <pre tabindex="0" aria-label={`BibTeX entry for ${d.title}`}><code>{bib}</code></pre>
+    <div class="pub__bib-actions">
+      <button type="button" class="btn btn--sm btn--outline copy-btn">Copy BibTeX</button>
+      <span class="copy-status" role="status"></span>
+    </div>
+  </div>
+</li>
+
+<script>
+  // BibTeX disclosure and copy. One delegated listener for the whole page.
+  document.addEventListener('click', async (e) => {
+    const target = e.target as HTMLElement;
+    const toggle = target.closest<HTMLButtonElement>('.bib-toggle');
+    if (toggle) {
+      const panel = document.getElementById(toggle.getAttribute('aria-controls') || '');
+      if (!panel) return;
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      panel.hidden = open;
+      return;
+    }
+    const copy = target.closest<HTMLButtonElement>('.copy-btn');
+    if (copy) {
+      const panel = copy.closest('.pub__bib');
+      const text = panel?.querySelector('code')?.textContent ?? '';
+      const status = panel?.querySelector<HTMLElement>('.copy-status');
+      try {
+        await navigator.clipboard.writeText(text);
+        if (status) status.textContent = 'Copied to clipboard.';
+      } catch {
+        // Clipboard blocked: select the text so it can be copied by hand.
+        const pre = panel?.querySelector('pre');
+        if (pre) {
+          const range = document.createRange();
+          range.selectNodeContents(pre);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+        }
+        if (status) status.textContent = 'Text selected. Press Ctrl+C (or ⌘C) to copy.';
+      }
+      if (status) setTimeout(() => (status.textContent = ''), 4000);
+    }
+  });
+</script>
+
+<style>
+  .pub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--line-strong);
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .pub:target { background: linear-gradient(90deg, var(--theme-blue-soft), transparent 70%); }
+  .pub__main { min-width: 0; }
+  .pub__badge {
+    display: inline-block;
+    margin: 0 0 0.5rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--theme-gold-soft);
+    color: var(--theme-gold-ink);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .pub__title {
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .pub__authors {
+    margin: 0.45rem 0 0;
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .pub__venue {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    font-style: italic;
+    overflow-wrap: anywhere;
+  }
+  .pub__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0.5rem 0 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .pub__type--journal { color: var(--theme-gold-ink); }
+  .pub__type--conference { color: var(--link); }
+  .pub__type--chapter { color: var(--theme-violet-ink); }
+  .pub__theme { font-weight: 500; }
+  .pub__tools {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+  .pub__bib { grid-column: 1 / -1; margin-top: var(--space-2); }
+  .pub__bib-actions { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.6rem; }
+  /* Without JavaScript the BibTeX toggle cannot open; "Download all (.bib)" covers it. */
+  :global(html:not(.js)) .bib-toggle { display: none; }
+  pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    max-height: 22rem;
+    overflow: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .copy-status { font-size: var(--fs-small); color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .pub { grid-template-columns: 1fr; }
+    .pub__tools { justify-content: flex-start; flex-wrap: wrap; }
+  }
+</style>

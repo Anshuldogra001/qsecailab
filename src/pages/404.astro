@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/research/', label: 'Research' },
+  { href: '/publications/', label: 'Publications' },
+  { href: '/team/', label: 'Team' },
+  { href: '/join/', label: 'Join the lab' },
+  { href: '/contact/', label: 'Contact' },
+];
+---
+
+<BaseLayout title="Page not found" description="This page does not exist on the QSecAI lab website." noindex>
+  <section class="section nf">
+    <div class="container">
+      <p class="eyebrow">Error 404</p>
+      <h1>Page not found</h1>
+      <p class="lead">
+        The page may have moved, or the address may have a typo. Looking for a paper? The
+        <a href={url('/publications/')}>publications list</a> can be searched by title, author or DOI.
+      </p>
+      <ul>{links.map((l) => <li><a class="btn btn--outline" href={url(l.href)}>{l.label}</a></li>)}</ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { min-height: 55vh; }
+  .lead { max-width: 60ch; margin-top: var(--space-4); font-size: var(--fs-lead); color: var(--text-2); }
+  ul { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+</style>

@@ -1,0 +1,236 @@
+---
+// Profile pages, one per entry in src/data/profile.yaml.
+import type { GetStaticPaths } from 'astro';
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PersonTile from '../../components/PersonTile.astro';
+import { getTalks, formatDate } from '../../lib/data';
+import { getPublications } from '../../lib/publications';
+import { personLd } from '../../lib/jsonld';
+import { url } from '../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const profiles = await getCollection('profiles');
+  return profiles.map((p) => ({ params: { id: p.id }, props: { profile: p } }));
+}) satisfies GetStaticPaths;
+
+const { profile } = Astro.props;
+const d = profile.data;
+const person = await getEntry('people', profile.id);
+if (!person) throw new Error(`profile.yaml has "${profile.id}", but people.yaml has no person with that id.`);
+const talks = (await getTalks()).filter((t) => t.data.kind === 'talk');
+const visits = (await getTalks()).filter((t) => t.data.kind === 'visit');
+const pubs = await getPublications();
+const count = (t: string) => pubs.filter((p) => p.data.type === t).length;
+const when = (t: { data: { date: string; end?: string } }) =>
+  t.data.end ? `${formatDate(t.data.date)} to ${formatDate(t.data.end)}` : formatDate(t.data.date);
+---
+
+<BaseLayout
+  title={d.name}
+  description={`${d.name}, ${d.position}, ${d.department}, ${d.institute}. Applied cryptography and network security; quantum-resilient protocols for 5G/6G.`}
+  jsonLd={[personLd(Astro.site, d)]}
+>
+  <section class="page-head">
+    <div class="container profile-head">
+      <div class="profile-head__img">
+        <PersonTile person={person} headingLevel="h4" size="lg" />
+      </div>
+      <div class="profile-head__text">
+        <p class="eyebrow"><a href={url('/team/')}>Team</a> · Lab head</p>
+        <h1>{d.name}</h1>
+        <p class="lead">{d.position}, {d.department}, {d.institute}</p>
+        <div class="profile-head__actions">
+          <a class="btn" href={`mailto:${d.email}`}>Email {d.email}</a>
+        </div>
+        <ul class="links" aria-label="Profiles elsewhere">
+          {d.links.map((l) => <li><a href={l.url} rel="noopener">{l.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="section">
+    <div class="container profile">
+      <nav class="toc" aria-label="On this page">
+        <p class="toc__title">On this page</p>
+        <ul>
+          <li><a href="#bio">Biography</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#awards">Awards and travel grants</a></li>
+          <li><a href="#talks">Invited talks</a></li>
+          <li><a href="#visits">Research visits</a></li>
+          <li><a href="#teaching">Teaching</a></li>
+          <li><a href="#service">Academic service</a></li>
+        </ul>
+      </nav>
+
+      <div class="profile__body">
+        <section id="bio" aria-labelledby="bio-t">
+          <h2 id="bio-t">Biography</h2>
+          <p class="bio">{d.bio}</p>
+          <p>
+            <a href={url('/publications/')}>{pubs.length} publications</a>:{' '}
+            {`${count('journal')} journal articles, ${count('conference')} conference papers and ${count('chapter')} book chapter.`}
+          </p>
+        </section>
+
+        <section id="experience" aria-labelledby="exp-t">
+          <h2 id="exp-t">Experience</h2>
+          <ol class="timeline">
+            {d.experience.map((e) => (
+              <li>
+                <span class="timeline__when">{e.period}</span>
+                <span class="timeline__what"><strong>{e.role}</strong>, {e.place}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="education" aria-labelledby="edu-t">
+          <h2 id="edu-t">Education</h2>
+          <ol class="timeline">
+            {d.education.map((e) => (
+              <li>
+                <span class="timeline__when">{e.period}</span>
+                <span class="timeline__what">
+                  <strong>{e.degree}</strong>, {e.place}
+                  {e.detail && <span class="timeline__detail">{e.detail}</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="awards" aria-labelledby="aw-t">
+          <h2 id="aw-t">Awards and travel grants</h2>
+          <ul class="plain">{d.awards.map((a) => <li>{a}</li>)}</ul>
+        </section>
+
+        <section id="talks" aria-labelledby="talks-t">
+          <h2 id="talks-t">Invited talks</h2>
+          <ol class="timeline">
+            {talks.map((t) => (
+              <li>
+                <span class="timeline__when">{when(t)}</span>
+                <span class="timeline__what">
+                  {t.data.detail && t.data.title !== 'Invited talk' ? (
+                    <>
+                      {t.data.detail}, “{t.data.title}”, <strong>{t.data.place}</strong>
+                    </>
+                  ) : (
+                    <>
+                      {t.data.title}, <strong>{t.data.place}</strong>
+                    </>
+                  )}
+                  {t.data.country && `, ${t.data.country}`}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="visits" aria-labelledby="vis-t">
+          <h2 id="vis-t">Research visits</h2>
+          <ol class="timeline">
+            {visits.map((t) => (
+              <li>
+                <span class="timeline__when">{when(t)}</span>
+                <span class="timeline__what">
+                  <strong>{t.data.place}</strong>
+                  {t.data.country && `, ${t.data.country}`}
+                  {t.data.detail && ` (${t.data.detail})`}
+                  {t.data.title !== 'Research visit' && <span class="timeline__detail">{t.data.title}</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="teaching" aria-labelledby="teach-t">
+          <h2 id="teach-t">Teaching</h2>
+          <dl class="teaching">
+            {d.teaching.map((t) => (
+              <div>
+                <dt>{t.place}, {t.period}</dt>
+                <dd>
+                  <ul class="plain">{t.courses.map((c) => <li>{c}</li>)}</ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="service" aria-labelledby="svc-t">
+          <h2 id="svc-t">Academic service</h2>
+          <ul class="plain">{d.service.map((s) => <li>{s}</li>)}</ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .profile-head {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .profile-head__img :global(.person__name),
+  .profile-head__img :global(.person__role),
+  .profile-head__img :global(.person__meta),
+  .profile-head__img :global(.person__note) { display: none; }
+  .profile-head__img :global(.person__img) { margin: 0; }
+  .profile-head .eyebrow a { color: inherit; }
+  .profile-head__actions { margin-top: var(--space-5); }
+  .profile-head__actions .btn { white-space: normal; text-align: center; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  .links a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+  @media (max-width: 720px) {
+    .profile-head { grid-template-columns: 1fr; gap: var(--space-5); }
+    .profile-head__img { max-width: 160px; }
+  }
+
+  .profile {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+  .toc { position: sticky; top: calc(var(--header-h) + 1.5rem); font-size: var(--fs-small); }
+  .toc__title { margin: 0 0 0.5rem; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .toc ul { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line-strong); }
+  .toc a { display: flex; align-items: center; min-height: 36px; padding-left: 0.9rem; color: var(--text-2); text-decoration: none; }
+  .toc a:hover { color: var(--link); }
+  @media (max-width: 900px) {
+    .profile { grid-template-columns: 1fr; }
+    .toc { display: none; }
+  }
+  .profile__body { max-width: 760px; }
+  .profile__body section { scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .profile__body section + section { margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--line); }
+  .profile__body h2 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); margin-bottom: var(--space-4); }
+  .bio { font-size: var(--fs-lead); color: var(--text-2); }
+  .timeline { margin: 0; padding: 0; list-style: none; }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .timeline__when { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; padding-top: 0.1rem; }
+  .timeline__what { color: var(--text-2); }
+  .timeline__what strong { color: var(--text); font-weight: 650; }
+  .timeline__detail { display: block; color: var(--muted); font-size: var(--fs-small); }
+  @media (max-width: 560px) {
+    .timeline li { grid-template-columns: 1fr; gap: 0.1rem; }
+  }
+  .plain { margin: 0; padding-left: 1.1em; color: var(--text-2); }
+  .plain li + li { margin-top: 0.4em; }
+  .teaching { display: grid; gap: var(--space-5); margin: 0; }
+  .teaching dt { font-weight: 650; margin-bottom: 0.35rem; }
+  .teaching dd { margin: 0; }
+</style>

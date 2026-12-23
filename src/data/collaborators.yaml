@@ -1,0 +1,18 @@
+# INTERNATIONAL COLLABORATORS
+# Shown on the Team page; the institutions are listed as text on the home page.
+
+- { id: liyanage, order: 1, name: Prof. Madhusanka Liyanage, institution: University College Dublin, country: Ireland }
+- { id: ranaweera, order: 2, name: Prof. Pasika Ranaweera, institution: University College Dublin, country: Ireland }
+- { id: braeken, order: 3, name: Prof. An Braeken, institution: Vrije Universiteit Brussel, country: Belgium }
+- { id: shojafar, order: 4, name: Prof. Mohammad Shojafar, institution: University of Surrey, country: United Kingdom }
+- { id: ylianttila, order: 5, name: Prof. Mika Ylianttila, institution: University of Oulu, country: Finland }
+- { id: porambage, order: 6, name: Dr. Pawani Porambage, institution: VTT Technical Research Centre of Finland, country: Finland }
+- { id: zeydan, order: 7, name: Dr. Engin Zeydan, institution: CTTC, country: Spain }
+- { id: loscri, order: 8, name: Dr. Valeria Loscri, institution: Inria, country: France }
+- { id: saidi, order: 9, name: Prof. Mohand Yazid Saidi, institution: Université Sorbonne Paris Nord, country: France }
+- { id: gur, order: 10, name: Prof. Gürkan Gür, institution: ZHAW, country: Switzerland }
+- { id: badertscher, order: 11, name: Prof. Christian Badertscher, institution: ZHAW, country: Switzerland }
+- { id: aydeger, order: 12, name: Prof. Abdullah Aydeger, institution: Florida Institute of Technology, country: USA }
+- { id: arslan, order: 13, name: Prof. Suayb S. Arslan, institution: Boğaziçi University / MIT }
+- { id: kaur, order: 14, name: Prof. Kuljeet Kaur, institution: ÉTS Montreal, country: Canada }
+- { id: gupta, order: 15, name: Prof. B. B. Gupta, institution: Asia University, country: Taiwan }

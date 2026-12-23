@@ -1,0 +1,60 @@
+# RESEARCH THEMES
+# The `id` is also the tag used on publications and projects, and the web
+# address of the theme page (/research/<id>/).
+# `color` is one of: blue, azure, violet, gold
+
+- id: pqc
+  order: 1
+  title: Post-Quantum & Quantum-Safe Cryptography
+  shortTitle: Post-quantum cryptography
+  color: blue
+  summary: Designing and analysing protocols that stay secure against quantum computers, and planning a practical move from today's cryptography.
+  topics:
+    - ML-KEM, ML-DSA and other PQC schemes
+    - Hybrid PQC–QKD
+    - Quantum key distribution
+    - Cryptanalysis
+    - Migration strategies
+  relatedPaper: J4
+
+- id: 5g6g
+  order: 2
+  title: 5G/6G & Network Slicing Security
+  shortTitle: 5G/6G security
+  color: azure
+  summary: Authentication and key agreement for mobile networks, from the device to the slice, the edge and the open RAN.
+  topics:
+    - 5G-AKA and AKMA
+    - Slice and cross-slice authentication
+    - O-RAN, SDN and NFV
+    - Edge and MEC security
+    - Zero trust
+  relatedPaper: J8
+
+- id: ai
+  order: 3
+  title: AI for Security, Security of AI
+  shortTitle: AI and security
+  color: violet
+  summary: Using AI to detect and respond to attacks, and protecting AI systems, including language models and agents, from being attacked themselves.
+  topics:
+    - Intrusion detection
+    - Adversarial and poisoning attacks
+    - Prompt injection and LLM security
+    - Agentic AI security
+    - Adaptive response
+  relatedPaper: C1
+
+- id: privacy
+  order: 4
+  title: Privacy, Identity & Federated Learning
+  shortTitle: Privacy and identity
+  color: gold
+  summary: Letting devices and organisations learn and authenticate together without exposing their data or identity.
+  topics:
+    - Federated learning
+    - Federated unlearning
+    - Zero-knowledge proofs
+    - Anonymity and unlinkability
+    - Blockchain-based identity
+  relatedPaper: C14

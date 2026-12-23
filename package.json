@@ -1,0 +1,27 @@
+{
+  "name": "qsecai-lab-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "build:subfolder": "astro check && cross-env BASE_PATH=/qsecai/ astro build --outDir dist-subfolder",
+    "preview": "astro preview",
+    "check": "astro check",
+    "images": "node scripts/make-images.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "^7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "cross-env": "^10.1.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  }
+}

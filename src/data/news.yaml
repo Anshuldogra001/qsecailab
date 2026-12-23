@@ -1,0 +1,58 @@
+# NEWS
+# Newest first is not required; the site sorts by date.
+# date: YYYY-MM (or YYYY-MM-DD if the day is known)
+# kind: paper | talk | visit | grant | people
+# Optional: link (a full URL, or a site path such as /publications/), body
+
+- id: 2026-07-europe-visits
+  date: 2026-07
+  kind: visit
+  title: Research visits and invited talks at ZHAW, Inria and VUB
+  body: Dr. Yadav visited ZHAW, Switzerland (18–22 July), Inria, France (16–17 July) and VUB, Belgium (13–15 July) for research visits and invited talks.
+
+- id: 2026-05-joined-iit-bhu
+  date: 2026-05
+  kind: people
+  title: Dr. Yadav joined IIT (BHU) Varanasi
+  body: Dr. Awaneesh Kumar Yadav joined the Department of Computer Science and Engineering at IIT (BHU) Varanasi as an Assistant Professor.
+  link: /team/awaneesh-kumar-yadav/
+
+- id: 2025-08-iitr-pqc-qkd
+  date: 2025-08
+  kind: talk
+  title: Invited lecture at IIT Roorkee on PQC with QKD
+  body: "Invited lecture: “Practical Implementation of Post-Quantum Cryptography with Quantum Key Distribution”, IIT Roorkee."
+
+- id: 2025-06-iitr-pqc
+  date: 2025-06
+  kind: talk
+  title: Invited lecture at IIT Roorkee on post-quantum cryptography
+  body: "Invited lecture: “Post-Quantum Cryptography”, IIT Roorkee."
+
+- id: 2025-06-iet-lucknow
+  date: 2025-06
+  kind: talk
+  title: Invited talk at IET Lucknow
+
+- id: 2025-04-iit-tirupati
+  date: 2025-04
+  kind: talk
+  title: Invited talk at IIT Tirupati
+  body: "Invited talk: “Building Tomorrow: Security in the Age of AI, Quantum and 6G”, IIT Tirupati."
+
+- id: 2024-12-tcd-aith
+  date: 2024-12
+  kind: talk
+  title: Invited talks at Trinity College Dublin and AITH Kanpur
+
+- id: 2024-08-iitr-zero-touch
+  date: 2024-08
+  kind: talk
+  title: Invited talk at IIT Roorkee on AI, privacy and zero-touch networks
+  body: "Invited talk: “Securing the Future: AI, Privacy and Zero-Touch Networks”, IIT Roorkee."
+
+- id: 2023-09-vub-6g
+  date: 2023-09
+  kind: talk
+  title: Invited talk at VUB on 6G security
+  body: "Invited talk: “6G Security”, VUB, Belgium."

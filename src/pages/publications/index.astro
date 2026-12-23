@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PubItem from '../../components/PubItem.astro';
+import { getPublications, uniqueKeys, typePlural, type PubType } from '../../lib/publications';
+import { getThemes, getThemeNames } from '../../lib/data';
+import { articleListLd } from '../../lib/jsonld';
+import { url } from '../../lib/url';
+import { profileLinks } from '../../lib/links';
+
+const pubs = await getPublications();
+const bibKeys = uniqueKeys(pubs);
+const themes = await getThemes();
+const themeNames = await getThemeNames();
+const types: PubType[] = ['journal', 'conference', 'chapter'];
+const counts = Object.fromEntries(types.map((t) => [t, pubs.filter((p) => p.data.type === t).length]));
+
+// Group by year (entries without a year go last).
+const groups = new Map<string, typeof pubs>();
+for (const p of pubs) {
+  const k = p.data.year ? String(p.data.year) : 'none';
+  groups.set(k, [...(groups.get(k) ?? []), p]);
+}
+const years = [...groups.keys()].filter((k) => k !== 'none');
+const searchText = (p: (typeof pubs)[number]) =>
+  [p.data.title, p.data.authors.join(' '), p.data.venue, p.data.year ?? '', p.data.doi ?? '', p.id].join(' ').toLowerCase();
+---
+
+<BaseLayout
+  title="Publications"
+  description={`All ${pubs.length} publications of the QSecAI lab at IIT (BHU) Varanasi: ${counts.journal} journal articles, ${counts.conference} conference papers and ${counts.chapter} book chapter, with DOI links and BibTeX.`}
+  jsonLd={[articleListLd(Astro.site, pubs)]}
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">Publications</p>
+      <h1>Publications</h1>
+      <p class="lead">
+        {counts.journal} journal articles, {counts.conference} conference papers and {counts.chapter} book chapter, newest
+        first. Each entry has its DOI where one is known, and a BibTeX record you can copy.
+      </p>
+    </div>
+  </section>
+
+  <section class="section pubs-page">
+    <div class="container pubs-page__grid">
+      <aside class="pubs-side" aria-label="Filters and downloads">
+        <form class="filters" data-filters hidden role="search">
+          <div class="field">
+            <label for="f-q">Search</label>
+            <input id="f-q" name="q" type="search" placeholder="Title, author, venue or DOI" autocomplete="off" />
+          </div>
+          <fieldset class="field">
+            <legend>Type</legend>
+            <div class="seg">
+              <label><input type="radio" name="type" value="" checked /><span>All</span></label>
+              {
+                types.map((t) => (
+                  <label>
+                    <input type="radio" name="type" value={t} />
+                    <span>{typePlural[t]}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="f-year">Year</label>
+            <select id="f-year" name="year">
+              <option value="">All years</option>
+              {years.map((y) => <option value={y}>{y}</option>)}
+              {groups.has('none') && <option value="none">Year not listed</option>}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-theme">Theme</label>
+            <select id="f-theme" name="theme">
+              <option value="">All themes</option>
+              {themes.map((t) => <option value={t.id}>{t.data.title}</option>)}
+            </select>
+          </div>
+          <p class="filters__count" aria-live="polite" data-count>Showing all {pubs.length} publications</p>
+          <button type="button" class="btn btn--sm btn--outline" data-clear hidden>Clear filters</button>
+        </form>
+
+        <div class="pubs-side__links">
+          <a class="btn btn--sm" href={url('/publications.bib')} download="qsecai-publications.bib">
+            Download all (.bib)
+          </a>
+          <p class="muted">
+            Also on {profileLinks.map((l, i) => <>{i > 0 && (i === profileLinks.length - 1 ? ' and ' : ', ')}<a href={l.url} rel="noopener">{l.label}</a></>)}.
+          </p>
+        </div>
+      </aside>
+
+      <div class="pubs-main">
+        <div class="empty" data-empty hidden>
+          <p><strong>No papers match.</strong> Try fewer words, or another type, year or theme.</p>
+          <button type="button" class="btn btn--sm" data-clear>Clear filters</button>
+        </div>
+        {
+          [...groups.entries()].map(([year, list]) => (
+            <section class="year-group" data-year-group aria-labelledby={`y-${year}`}>
+              <h2 id={`y-${year}`} class="year-group__title">
+                {year === 'none' ? 'Year not listed' : year}
+                <span class="year-group__count">
+                  {list.length} {list.length === 1 ? 'entry' : 'entries'}
+                </span>
+              </h2>
+              <ul class="pub-list">
+                {list.map((p) => (
+                  <PubItem
+                    pub={p}
+                    bibKeys={bibKeys}
+                    showThemes
+                    themeNames={themeNames}
+                    attrs={{
+                      'data-year': p.data.year ? String(p.data.year) : 'none',
+                      'data-themes': p.data.themes.join(' '),
+                      'data-search': searchText(p),
+                    }}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Filtering is an enhancement: the full list is already in the page.
+  // The current filters are kept in the address (?q=&type=&year=&theme=).
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (form) {
+    form.hidden = false;
+    const q = form.querySelector<HTMLInputElement>('#f-q')!;
+    const year = form.querySelector<HTMLSelectElement>('#f-year')!;
+    const theme = form.querySelector<HTMLSelectElement>('#f-theme')!;
+    const typeInputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="type"]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.pub'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-year-group]'));
+    const count = form.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const clears = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-clear]'));
+    const formClear = form.querySelector<HTMLButtonElement>('[data-clear]')!;
+    form.addEventListener('submit', (e) => e.preventDefault());
+    const total = items.length;
+
+    const params = new URLSearchParams(location.search);
+    q.value = params.get('q') ?? '';
+    const setIf = (sel: HTMLSelectElement, v: string | null) => {
+      if (v && Array.from(sel.options).some((o) => o.value === v)) sel.value = v;
+    };
+    setIf(year, params.get('year'));
+    setIf(theme, params.get('theme'));
+    const t0 = params.get('type') ?? '';
+    typeInputs.forEach((i) => (i.checked = i.value === t0 || (!t0 && i.value === '')));
+    if (!typeInputs.some((i) => i.checked)) typeInputs[0].checked = true;
+
+    function apply(push = true) {
+      const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const type = typeInputs.find((i) => i.checked)?.value ?? '';
+      const y = year.value;
+      const th = theme.value;
+      let shown = 0;
+      items.forEach((li) => {
+        const ok =
+          (!type || li.dataset.type === type) &&
+          (!y || li.dataset.year === y) &&
+          (!th || (li.dataset.themes || '').split(' ').includes(th)) &&
+          words.every((w) => (li.dataset.search || '').includes(w));
+        li.hidden = !ok;
+        if (ok) shown++;
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('.pub:not([hidden])')));
+      const active = !!(words.length || type || y || th);
+      count.textContent = active ? `Showing ${shown} of ${total} publications` : `Showing all ${total} publications`;
+      empty.hidden = shown > 0;
+      formClear.hidden = !active; // the button inside the empty state shows with that message
+
+      if (push) {
+        const p = new URLSearchParams();
+        if (q.value.trim()) p.set('q', q.value.trim());
+        if (type) p.set('type', type);
+        if (y) p.set('year', y);
+        if (th) p.set('theme', th);
+        const qs = p.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      }
+    }
+
+    let timer: number | undefined;
+    q.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => apply(), 150);
+    });
+    [year, theme, ...typeInputs].forEach((el) => el.addEventListener('change', () => apply()));
+    clears.forEach((c) =>
+      c.addEventListener('click', () => {
+        q.value = '';
+        year.value = '';
+        theme.value = '';
+        typeInputs.forEach((i) => (i.checked = i.value === ''));
+        apply();
+        q.focus();
+      }),
+    );
+    apply(false);
+
+    // If the address points at a paper (#J4), make sure it is visible.
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.hidden) formClear.click();
+      target?.scrollIntoView();
+    }
+  }
+</script>
+
+<style>
+  .pubs-page { padding-top: clamp(2rem, 4vw, 3rem); }
+  .pubs-page__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: var(--space-7) clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .pubs-side {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (max-width: 900px) {
+    .pubs-page__grid { grid-template-columns: 1fr; }
+    .pubs-side { position: static; }
+  }
+  .filters { display: grid; gap: var(--space-5); }
+  .field { display: grid; gap: 0.4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .field > label, .field legend {
+    padding: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .field legend { margin-bottom: 0.4rem; }
+  input[type='search'],
+  select {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+  }
+  input[type='search']:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  .seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .seg span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .seg input:checked + span { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .filters__count { margin: 0; color: var(--muted); font-size: var(--fs-small); }
+  .filters .btn { justify-self: start; }
+  .pubs-side__links { display: grid; gap: var(--space-3); justify-items: start; font-size: var(--fs-small); }
+  .pubs-side__links p { margin: 0; }
+
+  .year-group + .year-group { margin-top: var(--space-7); }
+  .year-group__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: var(--space-2);
+    font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  }
+  .year-group__count { color: var(--muted); font-size: var(--fs-small); font-weight: 500; letter-spacing: 0; }
+  .pub-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line-strong); }
+  .empty {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    padding: var(--space-6);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+  .empty[hidden] { display: none; }
+  .empty p { margin: 0; }
+</style>

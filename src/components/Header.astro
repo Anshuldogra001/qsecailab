@@ -1,0 +1,233 @@
+---
+import Brand from './Brand.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { nav } from '../data/site';
+import { url, isCurrent } from '../lib/url';
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <Brand />
+
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <ThemeToggle />
+      <a class="btn btn--sm join-btn" href={url('/join/')} aria-current={isCurrent('/join/', path) ? 'page' : undefined}>
+        Join the lab
+      </a>
+      <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" data-menu-open>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <dialog id="mobile-menu" class="mobile-menu" aria-label="Menu">
+    <div class="mobile-menu__top">
+      <Brand />
+      <button class="menu-close" type="button" data-menu-close>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+        <span>Close</span>
+      </button>
+    </div>
+    <nav aria-label="Main (mobile)">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href={url('/contact/')}>Contact</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-menu__foot">
+      <ThemeToggle withLabel />
+      <a class="btn" href={url('/join/')}>Join the lab</a>
+    </div>
+  </dialog>
+</header>
+
+<script>
+  // Mobile menu: a modal <dialog>, so focus stays inside while it is open,
+  // Escape closes it, and focus returns to the Menu button afterwards.
+  const dialog = document.getElementById('mobile-menu') as HTMLDialogElement | null;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+  if (dialog && openBtn && closeBtn) {
+    openBtn.addEventListener('click', () => {
+      dialog.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+    });
+    closeBtn.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.focus();
+    });
+    // Click on the backdrop closes the panel.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    // Close when following an in-page link, and when the screen becomes wide.
+    dialog.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => dialog.close()));
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (m) => {
+      if (m.matches && dialog.open) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: var(--header-h);
+  }
+  .site-nav { margin-left: auto; }
+  .site-nav ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 0.8rem;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .site-nav a:hover { color: var(--link); background: var(--surface-2); }
+  .site-nav a[aria-current='page'] {
+    color: var(--link);
+    box-shadow: inset 0 -2px 0 var(--link);
+    border-radius: 0;
+  }
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .join-btn { min-height: var(--tap); padding-inline: 1.15rem; }
+  .menu-btn,
+  .menu-close {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .menu-btn:hover, .menu-close:hover { border-color: var(--text); }
+
+  /* Narrow screens: links move into the panel. Without JavaScript the links
+     stay visible in a wrapped row, so the site is still navigable. */
+  @media (max-width: 1023px) {
+    :global(html.js) .site-nav { display: none; }
+    :global(html.js) .menu-btn { display: inline-flex; }
+    .site-header__inner { flex-wrap: wrap; gap: var(--space-3); }
+    :global(html:not(.js)) .site-nav { order: 3; width: 100%; margin: 0 0 var(--space-2); }
+    :global(html:not(.js)) .site-nav ul { flex-wrap: wrap; }
+    .site-header__actions { margin-left: auto; }
+  }
+  @media (max-width: 520px) {
+    .join-btn { display: none; }
+    .site-header__actions :global(.theme-toggle) { display: none; }
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(420px, 100%);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: var(--space-4) var(--gutter) var(--space-6);
+    border: 0;
+    border-left: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    overflow-y: auto;
+  }
+  .mobile-menu[open] { display: flex; flex-direction: column; }
+  .mobile-menu::backdrop { background: rgba(1, 21, 58, 0.55); }
+  .mobile-menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(var(--header-h) - var(--space-4));
+    margin-bottom: var(--space-5);
+  }
+  .mobile-menu .menu-close { display: inline-flex; }
+  .mobile-menu ul { margin: 0; padding: 0; list-style: none; }
+  .mobile-menu li { border-bottom: 1px solid var(--line); }
+  .mobile-menu nav a {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    color: var(--text);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+  .mobile-menu nav a[aria-current='page'] { color: var(--link); }
+  .mobile-menu__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-6);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu[open] { animation: slide-in 220ms var(--ease); }
+    @keyframes slide-in {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+  }
+</style>

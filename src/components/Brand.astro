@@ -1,0 +1,51 @@
+---
+// The emblem next to live text "QSecAI". Used in the header and footer.
+import { Picture } from 'astro:assets';
+import emblem from '../assets/brand/emblem.png';
+import { url } from '../lib/url';
+
+interface Props {
+  size?: number;
+  tone?: 'auto' | 'light';
+}
+const { size = 38, tone = 'auto' } = Astro.props;
+---
+
+<a href={url('/')} class:list={['brand', `brand--${tone}`]} aria-label="QSecAI home">
+  <Picture
+    src={emblem}
+    widths={[size, size * 2]}
+    sizes={`${size}px`}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    alt=""
+    width={size}
+    height={Math.round((size * emblem.height) / emblem.width)}
+    loading="eager"
+    decoding="async"
+  />
+  <span class="brand__word" aria-hidden="true">QSec<span class="brand__ai">AI</span></span>
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: var(--tap);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .brand :global(img) { flex: none; }
+  .brand__word {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .brand__ai { color: var(--link); }
+  .brand--light { color: #ffffff; }
+  .brand--light .brand__ai { color: var(--cyan); }
+  .brand:hover { color: inherit; }
+  .brand--light:hover { color: #fff; }
+</style>

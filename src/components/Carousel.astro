@@ -1,0 +1,346 @@
+---
+// Featured carousel. No autoplay. The next slide peeks in from the right.
+// Without JavaScript it is a horizontally scrollable row (scroll-snap).
+import { url, isExternal } from '../lib/url';
+
+export interface Slide {
+  id: string;
+  eyebrow: string;
+  status?: string;
+  title: string;
+  subtitle?: string;
+  text?: string;
+  link: { href: string; label: string };
+  facts?: { dt: string; dd: string; mono?: boolean }[];
+  chips?: string[];
+  tone: 'navy' | 'violet' | 'blue';
+  asideTitle?: string;
+}
+interface Props {
+  slides: Slide[];
+  label: string;
+}
+const { slides, label } = Astro.props;
+---
+
+<section class="carousel" aria-roledescription="carousel" aria-labelledby="carousel-title" data-carousel>
+  <div class="container">
+    <h2 id="carousel-title" class="visually-hidden">{label}</h2>
+    <div class="carousel__viewport">
+      <div class="carousel__track">
+        {
+          slides.map((s, i) => (
+            <div
+              class:list={['slide', `slide--${s.tone}`]}
+              id={`slide-${s.id}`}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${slides.length}: ${s.eyebrow}`}
+            >
+              <div class="slide__body">
+                <p class="slide__eyebrow">
+                  {s.status && <span class="slide__status">{s.status}</span>}
+                  <span>{s.eyebrow}</span>
+                </p>
+                <h3 class="slide__title">{s.title}</h3>
+                {s.subtitle && <p class="slide__subtitle">{s.subtitle}</p>}
+                {s.text && <p class="slide__text">{s.text}</p>}
+                <a
+                  class="slide__link"
+                  href={url(s.link.href)}
+                  rel={isExternal(s.link.href) ? 'noopener' : undefined}
+                  data-slide-link
+                >
+                  {s.link.label} <span aria-hidden="true">→</span>
+                </a>
+              </div>
+              {(s.facts || s.chips) && (
+                <div class="slide__aside">
+                  {s.asideTitle && <p class="slide__aside-title">{s.asideTitle}</p>}
+                  {s.facts && (
+                    <dl class="slide__facts">
+                      {s.facts.map((f) => (
+                        <div>
+                          <dt>{f.dt}</dt>
+                          <dd class:list={{ mono: f.mono }}>{f.dd}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {s.chips && (
+                    <ul class="slide__chips">
+                      {s.chips.map((c) => (
+                        <li>{c}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="carousel__controls" hidden data-controls>
+      <button type="button" class="carousel__btn" data-prev aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <div class="carousel__dots">
+        {
+          slides.map((s, i) => (
+            <button
+              type="button"
+              class="carousel__dot"
+              data-dot={i}
+              aria-label={`Show slide ${i + 1}: ${s.eyebrow}`}
+              aria-current={i === 0 ? 'true' : undefined}
+            >
+              <span />
+            </button>
+          ))
+        }
+      </div>
+      <p class="carousel__count" aria-live="polite"><span data-count>1</span> / {slides.length}</p>
+      <button type="button" class="carousel__btn" data-next aria-label="Next slide">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const viewport = root.querySelector<HTMLElement>('.carousel__viewport')!;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const controls = root.querySelector<HTMLElement>('[data-controls]')!;
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+
+    controls.hidden = false;
+    root.classList.add('is-enhanced');
+
+    function render(i: number) {
+      current = i;
+      dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+      slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
+      count.textContent = String(i + 1);
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+    }
+
+    function go(i: number) {
+      const target = Math.max(0, Math.min(slides.length - 1, i));
+      const left = slides[target].offsetLeft - slides[0].offsetLeft;
+      viewport.scrollTo({ left, behavior: reduce.matches ? 'auto' : 'smooth' });
+      render(target);
+    }
+
+    prev.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+    root.addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).closest('.carousel__dots, [data-prev], [data-next]')) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+      }
+    });
+
+    // Tabbing to a link in another slide brings that slide into view.
+    slides.forEach((s, k) => s.addEventListener('focusin', () => { if (k !== current) go(k); }));
+
+    // Keep state in step when the visitor swipes or scrolls the row.
+    let t: number | undefined;
+    viewport.addEventListener('scroll', () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        const x = viewport.scrollLeft;
+        let best = 0;
+        let bestD = Infinity;
+        slides.forEach((s, k) => {
+          const d = Math.abs(s.offsetLeft - slides[0].offsetLeft - x);
+          if (d < bestD) { bestD = d; best = k; }
+        });
+        if (best !== current) render(best);
+      }, 80);
+    }, { passive: true });
+
+    render(0);
+  });
+</script>
+
+<style>
+  .carousel { padding-block: clamp(2.5rem, 5vw, 4rem) 0; }
+  .carousel__viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* let the peeking slide run to the screen edge */
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+  }
+  .carousel__viewport::-webkit-scrollbar { display: none; }
+  :global(html:not(.js)) .carousel__viewport { scrollbar-width: thin; padding-bottom: 0.75rem; }
+  .carousel__track {
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .slide {
+    flex: 0 0 min(88%, 1020px);
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    min-height: 360px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    color: var(--on-navy-2);
+    background: var(--navy);
+  }
+  .slide--violet { background: linear-gradient(135deg, #2b1270 0%, #1a1f6b 55%, #0b2a7a 100%); }
+  .slide--blue { background: linear-gradient(135deg, #062a6e 0%, #0a3f99 100%); }
+  .slide--navy { background: linear-gradient(135deg, #01153a 0%, #0a2152 100%); }
+  .slide__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+  }
+  .slide__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: #dbe6fb;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .slide__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: rgba(51, 228, 253, 0.14);
+    color: var(--cyan);
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  .slide__status::before { content: ''; width: 0.45em; height: 0.45em; border-radius: 50%; background: currentColor; }
+  .slide__title {
+    color: #ffffff;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .slide__subtitle { margin: 0; color: #ffffff; font-weight: 600; font-size: var(--fs-lead); line-height: 1.4; }
+  .slide__text { margin: 0; max-width: 52ch; line-height: 1.6; }
+  .slide__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: var(--tap);
+    margin-top: auto;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+    text-underline-offset: 0.25em;
+  }
+  .slide__link:hover { color: #fff; text-decoration-color: #fff; }
+  .slide__aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-4);
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    background: rgba(0, 8, 30, 0.28);
+    border-left: 1px solid var(--on-navy-line);
+  }
+  .slide__aside-title {
+    margin: 0;
+    color: #dbe6fb;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .slide__facts { display: grid; gap: 0.9rem; margin: 0; }
+  .slide__facts dt { color: var(--on-navy-muted); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; }
+  .slide__facts dd { margin: 0.1rem 0 0; color: #ffffff; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .slide__facts dd.mono { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 500; }
+  .slide__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+  .slide__chips li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-pill);
+    color: #ffffff;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+  @media (max-width: 860px) {
+    .slide { grid-template-columns: 1fr; flex-basis: 90%; }
+    .slide__aside { border-left: 0; border-top: 1px solid var(--on-navy-line); }
+  }
+  @media (max-width: 600px) {
+    .slide { min-height: 0; }
+    .slide__aside { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.carousel.is-enhanced) .slide { transition: opacity 300ms var(--ease); }
+    :global(.carousel.is-enhanced) .slide:not(.is-active) { opacity: 0.72; }
+  }
+
+  .carousel__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+  .carousel__controls[hidden] { display: none; }
+  .carousel__btn {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .carousel__btn:hover:not(:disabled) { border-color: var(--text); }
+  .carousel__btn:disabled { opacity: 0.4; cursor: default; }
+  .carousel__dots { display: flex; }
+  .carousel__dot {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .carousel__dot span {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--grey-300);
+    transition: width var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  :global([data-theme='dark']) .carousel__dot span { background: var(--line-strong); }
+  .carousel__dot[aria-current='true'] span { width: 24px; background: var(--link); }
+  .carousel__count { margin: 0 0.25rem; min-width: 3.2em; text-align: center; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+</style>

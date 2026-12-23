@@ -1,0 +1,90 @@
+---
+import Brand from './Brand.astro';
+import { lab, footerColumns } from '../data/site';
+import { url, isExternal } from '../lib/url';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-navy">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__lab">
+        <Brand tone="light" size={40} />
+        <p class="site-footer__name">{lab.name}</p>
+        <address>
+          {lab.addressLines.map((l) => <span>{l}</span>)}
+          <a href={`mailto:${lab.email}`}>{lab.email}</a>
+        </address>
+      </div>
+      {
+        footerColumns.map((col) => (
+          <nav aria-label={col.title}>
+            <h2>{col.title}</h2>
+            <ul>
+              {col.links.map((l) => (
+                <li>
+                  <a href={url(l.href)} rel={isExternal(l.href) ? 'noopener' : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <div class="site-footer__base">
+      <p>© {year} {lab.shortName}, {lab.instituteShort}</p>
+      <p>No cookies or trackers. <a href={url('/contact/')}>Contact</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--band);
+    color: var(--on-navy-2);
+    padding-block: clamp(3rem, 6vw, 4.5rem) var(--space-6);
+    font-size: var(--fs-small);
+  }
+  :global(:root[data-theme='dark']) .site-footer { border-top: 1px solid var(--line); }
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: var(--space-7) var(--space-6);
+  }
+  @media (max-width: 900px) {
+    .site-footer__grid { grid-template-columns: 1fr 1fr; }
+    .site-footer__lab { grid-column: 1 / -1; }
+  }
+  @media (max-width: 420px) {
+    .site-footer__grid { grid-template-columns: 1fr; }
+  }
+  .site-footer__name { margin: var(--space-3) 0 var(--space-3); color: #ffffff; font-weight: 650; }
+  address { display: grid; gap: 0.15rem; font-style: normal; line-height: 1.55; }
+  address a { margin-top: 0.5rem; }
+  h2 {
+    margin: 0 0 var(--space-3);
+    color: #ffffff;
+    font-size: var(--fs-xs);
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li a { display: inline-flex; align-items: center; min-height: 40px; }
+  a { color: var(--on-navy-2); text-decoration: none; }
+  a:hover { color: #ffffff; text-decoration: underline; }
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--on-navy-line);
+    color: var(--on-navy-muted);
+  }
+  .site-footer__base p { margin: 0; }
+  .site-footer__base a { color: var(--on-navy-2); text-decoration: underline; }
+</style>

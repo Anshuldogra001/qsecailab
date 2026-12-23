@@ -1,0 +1,162 @@
+/* ==========================================================================
+   DESIGN TOKENS  (the one place for colours, type, spacing and radii)
+   Brand colours are sampled from the QSecAI logo.
+   Cyan, magenta and gold are never used as text on light backgrounds.
+   ========================================================================== */
+
+:root {
+  /* ---- Brand ---------------------------------------------------------- */
+  --navy: #01153a;
+  --navy-2: #0a2152;        /* raised surfaces on navy */
+  --navy-3: #13306b;        /* lines and borders on navy */
+  --blue: #0b5dcc;
+  --blue-dark: #0848a0;
+  --azure: #0287f8;
+  --cyan: #33e4fd;          /* on navy only */
+  --violet: #571ec8;
+  --magenta: #f97bf5;       /* small highlights, on navy only */
+  --gold: #fdc71a;          /* rare: the "New" badge and one highlight per page */
+
+  /* ---- Neutrals, with a slight blue tint -------------------------------- */
+  --grey-0: #ffffff;
+  --grey-25: #f8f9fd;
+  --grey-50: #f2f5fb;
+  --grey-100: #e8edf6;
+  --grey-200: #d9e0ec;
+  --grey-300: #bfc9da;
+  --grey-500: #6b7791;
+  --grey-600: #515d77;
+  --grey-700: #39445c;
+  --grey-800: #1f2a42;
+
+  /* ---- Text on navy (all modes) --------------------------------------- */
+  --on-navy: #ffffff;
+  --on-navy-2: #c6d2ea;
+  --on-navy-muted: #9fb0d2;
+  --on-navy-line: rgba(255, 255, 255, 0.16);
+
+  /* ---- Semantic colours, light theme ---------------------------------- */
+  color-scheme: light;
+  --bg: var(--grey-0);
+  --bg-soft: var(--grey-25);
+  --bg-tint: linear-gradient(180deg, #ffffff 0%, #f1f5fd 100%);
+  --surface: #ffffff;
+  --surface-2: var(--grey-50);
+  --text: var(--navy);
+  --text-2: var(--grey-700);
+  --muted: var(--grey-600);
+  --line: var(--grey-100);
+  --line-strong: var(--grey-200);
+  --link: var(--blue);
+  --link-hover: var(--blue-dark);
+  --focus: var(--blue);
+  --band: var(--navy);
+  --band-2: var(--navy-2);
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --shadow-sm: 0 1px 2px rgba(1, 21, 58, 0.06);
+  --shadow: 0 1px 2px rgba(1, 21, 58, 0.05), 0 8px 24px -12px rgba(1, 21, 58, 0.18);
+  --shadow-lg: 0 2px 4px rgba(1, 21, 58, 0.04), 0 24px 48px -20px rgba(1, 21, 58, 0.28);
+
+  --btn-bg: var(--blue);
+  --btn-bg-hover: var(--blue-dark);
+  --btn-text: #ffffff;
+  --chip-bg: var(--grey-50);
+  --chip-line: var(--grey-200);
+  --chip-text: var(--grey-700);
+
+  /* Theme accents: edge = decorative stripe; ink = text-safe on surface */
+  --theme-blue-edge: linear-gradient(90deg, #0b5dcc, #0287f8);
+  --theme-blue-ink: #0b5dcc;
+  --theme-blue-soft: #e7f0fd;
+  --theme-azure-edge: linear-gradient(90deg, #0287f8, #33c6fd);
+  --theme-azure-ink: #0063b8;
+  --theme-azure-soft: #e4f3ff;
+  --theme-violet-edge: linear-gradient(90deg, #571ec8, #8a5cf0);
+  --theme-violet-ink: #571ec8;
+  --theme-violet-soft: #efe8fc;
+  --theme-gold-edge: linear-gradient(90deg, #01153a, #fdc71a);
+  --theme-gold-ink: #7a5600;
+  --theme-gold-soft: #fdf4d6;
+
+  /* ---- Type ------------------------------------------------------------ */
+  --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --fs-hero: clamp(2.5rem, 6vw, 4.75rem);
+  --fs-h1: clamp(2.25rem, 4.6vw, 3.5rem);
+  --fs-h2: clamp(1.875rem, 3.6vw, 2.75rem);
+  --fs-h3: clamp(1.25rem, 1.6vw, 1.4375rem);
+  --fs-lead: clamp(1.125rem, 1.4vw, 1.25rem);
+  --fs-body: 1.0625rem;   /* 17 px */
+  --fs-small: 0.9375rem;  /* 15 px */
+  --fs-xs: 0.8125rem;     /* 13 px */
+  --lh-tight: 1.05;
+  --lh-head: 1.15;
+  --lh-body: 1.65;
+  --measure: 68ch;
+
+  /* ---- Space, size, shape ---------------------------------------------- */
+  --container: 1160px;
+  --gutter: clamp(1.25rem, 4vw, 2rem);
+  --section-y: clamp(4rem, 8vw, 6.5rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --tap: 44px;
+  --header-h: 72px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+}
+
+/* ---- Dark theme: designed, not inverted ---------------------------------
+   Deep navy surfaces, softer white text, lighter blues for links.          */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #040c20;
+  --bg-soft: #071331;
+  --bg-tint: linear-gradient(180deg, #040c20 0%, #071434 100%);
+  --surface: #0a1838;
+  --surface-2: #0f2047;
+  --text: #edf2fc;
+  --text-2: #c3cde2;
+  --muted: #9aa8c6;
+  --line: #172a55;
+  --line-strong: #223a6e;
+  --link: #79bcff;
+  --link-hover: #a9d4ff;
+  --focus: #79bcff;
+  --band: #01153a;
+  --band-2: #0a2152;
+  --header-bg: rgba(4, 12, 32, 0.92);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px -20px rgba(0, 0, 0, 0.7);
+
+  --btn-bg: #1f6fd8;
+  --btn-bg-hover: #1a63c4;
+  --btn-text: #ffffff;
+  --chip-bg: #0f2047;
+  --chip-line: #223a6e;
+  --chip-text: #c3cde2;
+
+  --theme-blue-ink: #79bcff;
+  --theme-blue-soft: #10264f;
+  --theme-azure-ink: #6fd0ff;
+  --theme-azure-soft: #0c2a4d;
+  --theme-violet-ink: #b9a0ff;
+  --theme-violet-soft: #1e1a4d;
+  --theme-gold-edge: linear-gradient(90deg, #3a5a9c, #fdc71a);
+  --theme-gold-ink: #f3cd55;
+  --theme-gold-soft: #2a2414;
+}

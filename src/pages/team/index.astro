@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PersonTile from '../../components/PersonTile.astro';
+import { getPeople, getCollaborators, groupLabels, getProfile } from '../../lib/data';
+import { url } from '../../lib/url';
+
+const people = await getPeople();
+const groups = (['head', 'phd', 'ms', 'alumni'] as const)
+  .map((g) => ({ id: g, label: groupLabels[g], members: people.filter((p) => p.data.group === g) }))
+  .filter((g) => g.members.length > 0);
+const collaborators = await getCollaborators();
+const headProfile = await getProfile('awaneesh-kumar-yadav');
+const headIntro = headProfile
+  ? `${headProfile.data.position}, ${headProfile.data.department}, ${headProfile.data.institute}. ${headProfile.data.bio.split(/(?<!\b(?:Dr|Prof))\.\s/)[0] + '.'}`
+  : '';
+---
+
+<BaseLayout
+  title="Team"
+  description="The QSecAI team: lab head Dr. Awaneesh Kumar Yadav, PhD scholars, MS/MTech (Research) students, alumni and international collaborators."
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">People</p>
+      <h1>Team</h1>
+      <p class="lead">
+        The lab head, the students he supervises or co-supervises at IIT (BHU) Varanasi and other institutes, and the
+        researchers the lab works with.
+      </p>
+    </div>
+  </section>
+
+  {
+    groups.map((g, i) => (
+      <section class:list={['section', 'section--tight', { 'section--soft': i % 2 === 1 }]} aria-labelledby={`g-${g.id}`}>
+        <div class="container">
+          <h2 id={`g-${g.id}`} class="group-title">
+            {g.label} {g.id !== 'head' && <span class="muted count">{g.members.length}</span>}
+          </h2>
+          {g.id === 'head' ? (
+            <div class="head">
+              <PersonTile person={g.members[0]} headingLevel="h3" />
+              <div class="head__text">
+                <p>{headIntro}</p>
+                <a class="btn btn--outline" href={url('/team/awaneesh-kumar-yadav/')}>Full profile</a>
+              </div>
+            </div>
+          ) : (
+            <ul class="people">
+              {g.members.map((m) => (
+                <li>
+                  <PersonTile person={m} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section" aria-labelledby="collab-title">
+    <div class="container">
+      <h2 id="collab-title" class="group-title">International collaborators</h2>
+      <ul class="collabs">
+        {
+          collaborators.map((c) => (
+            <li>
+              <span class="collabs__name">{c.data.name}</span>
+              <span class="collabs__inst">
+                {c.data.institution}
+                {c.data.country && `, ${c.data.country}`}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .group-title { font-size: clamp(1.5rem, 2.4vw, 1.875rem); margin-bottom: var(--space-5); }
+  .count { font-size: 0.65em; font-weight: 500; }
+  .head {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .head__text { display: grid; gap: var(--space-4); justify-items: start; max-width: 62ch; color: var(--text-2); }
+  .head__text p { margin: 0; }
+  @media (max-width: 640px) { .head { grid-template-columns: minmax(0, 220px); } }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--space-6) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 480px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); } }
+  .collabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .collabs li {
+    display: grid;
+    gap: 0.15rem;
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .collabs__name { font-weight: 650; }
+  .collabs__inst { color: var(--muted); font-size: var(--fs-small); }
+  @media (max-width: 900px) { .collabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .collabs { grid-template-columns: 1fr; } }
+</style>

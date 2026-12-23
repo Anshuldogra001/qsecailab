@@ -1,0 +1,63 @@
+# PROFILE PAGES  (one entry per person with a full profile page)
+# The id must match the person's id in people.yaml.
+
+- id: awaneesh-kumar-yadav
+  name: Dr. Awaneesh Kumar Yadav
+  position: Assistant Professor
+  department: Department of Computer Science and Engineering
+  institute: IIT (BHU) Varanasi
+  email: awaneesh.cse@iitbhu.ac.in
+  photo: awaneesh-kumar-yadav.png
+
+  bio: >-
+    Dr. Awaneesh Kumar Yadav works on applied cryptography and network security,
+    with a focus on provably secure, lightweight and quantum-resilient protocols
+    for 5G/6G and intelligent systems. Before joining IIT (BHU) in May 2026 he was
+    an Assistant Professor at IIT Ropar and IIT Mandi, and a postdoctoral
+    researcher at University College Dublin on the EU-funded ROBUST-6G project.
+    He is associated with NetsLab at University College Dublin and is a Visiting
+    Researcher at the International Center for AI and Cyber Security Research and
+    Innovations, Asia University, Taiwan.
+
+  links:
+    - { label: Faculty page, url: "https://iitbhu.ac.in/dept/cse/people/awaneeshcse", kind: faculty }
+    - { label: Google Scholar, url: "https://scholar.google.com/citations?user=mXumRPcAAAAJ&hl=en", kind: scholar }
+    - { label: ORCID, url: "https://orcid.org/0000-0002-2924-0361", kind: orcid }
+    - { label: DBLP, url: "https://dblp.org/pid/270/0766", kind: dblp }
+
+  experience:
+    - { role: Assistant Professor, place: IIT (BHU) Varanasi, period: May 2026 to present }
+    - { role: Assistant Professor, place: "School of AI and Data Engineering, IIT Ropar", period: Dec 2025 to May 2026 }
+    - { role: Assistant Professor, place: "School of Computing and Electrical Engineering, IIT Mandi (also affiliated with the Center for Quantum Science and Technologies)", period: Nov 2024 to Dec 2025 }
+    - { role: Postdoctoral Researcher, place: "University College Dublin, ROBUST-6G", period: Apr to Oct 2024 }
+
+  education:
+    - { degree: "PhD, Computer Science and Engineering", place: IIT Roorkee, period: 2019 to 2024, detail: "Supervisors: Prof. Manoj Misra and Prof. Pradumn Kumar Pandey" }
+    - { degree: "MTech, Computer Science and Engineering (Information Security)", place: NIT Rourkela, period: 2017 to 2019 }
+    - { degree: "BTech, Information Technology", place: "Dr. Ambedkar Institute of Technology for Handicapped, Kanpur", period: 2012 to 2016 }
+
+  teaching:
+    - place: IIT (BHU)
+      period: "2026"
+      courses: [CSO 101 Computer Programming, CSE 202 Digital Logic Design and Microprocessors]
+    - place: IIT Ropar
+      period: Spring 2026
+      courses: [CS523 Applied Cryptography, AI502 MLOps Lab (jointly taught)]
+    - place: IIT Mandi
+      period: "2025"
+      courses: [CS521 Introduction to Post-Quantum Security, CS515 CS Practicum, DS404 Information Security and Privacy]
+
+  awards:
+    - IEEE Travel Grant, CCNC 2025
+    - COST Dissemination Conference Grant, IWCMC 2024
+    - SERB Young Scientist International Travel Grant, MetaCom 2023
+    - Mitacs Globalink Research Award, Canada, 2023
+    - IEEE Travel Grant and Microsoft Research Travel Grant, ICC 2023
+    - Student Travel Grant, DORA, IIT Roorkee, 2023
+    - IEEE Travel Grant, ICC 2022
+
+  service:
+    - PMRF Performance Evaluation Reviewer, June and December 2025
+    - Organising committee, CVIP 2025, IIT Ropar
+    - Technical Program Chair, SecureNet 2025 Hackathon, IIT Roorkee
+    - Organiser, 2nd SECURENET Summit, University College Dublin, May 2024

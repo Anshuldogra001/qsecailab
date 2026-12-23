@@ -1,0 +1,47 @@
+# FUNDED PROJECTS
+# status: ongoing | completed | awarded  (use "awarded" when the current status is not known)
+# Do not add grant amounts.
+
+- id: sparc-zkp-pqc-qkd
+  order: 1
+  title: AI-Powered Zero-Knowledge Proof-Based Security Framework Integrating PQC and QKD for Next-Generation 5G/6G Networks
+  shortTitle: SPARC project on PQC and QKD for 5G/6G
+  funder: Scheme for Promotion of Academic and Research Collaboration (SPARC)
+  funderShort: SPARC
+  role: Main Principal Investigator
+  status: ongoing
+  themes: [pqc, 5g6g, ai, privacy]
+
+- id: anrf-slicing-auth
+  order: 2
+  title: Quantum-Safe Authentication Solutions for Network Slicing in 5G and Beyond Communications
+  shortTitle: ANRF project on quantum-safe slice authentication
+  funder: Anusandhan National Research Foundation (ANRF)
+  funderShort: ANRF
+  scheme: Early Career Research Grant
+  role: Principal Investigator
+  status: ongoing
+  themes: [pqc, 5g6g]
+
+- id: meity-cyber-policy
+  order: 3
+  title: Automated System for Cybersecurity Policies, Assessments, Audits, Ranking and Incident Response
+  shortTitle: MeitY project on automated cybersecurity assessment
+  funder: Ministry of Electronics and Information Technology (MeitY), Government of India
+  funderShort: MeitY
+  role: Joint Investigator (PI from IIT Mandi)
+  status: awarded
+  host: Awarded at IIT Mandi
+  themes: [ai]
+
+- id: seed-6g-slicing-zkp
+  order: 4
+  title: Post-Quantum Secure Zero-Knowledge-Based Authentication Mechanism for Accessing 6G Network Slicing Services
+  shortTitle: IIT Mandi SEED Grant on post-quantum slice access
+  funder: SEED Grant, IIT Mandi
+  funderShort: IIT Mandi SEED Grant
+  role: Principal Investigator
+  status: ongoing
+  period: Feb 2025 to Feb 2027
+  host: Awarded at IIT Mandi
+  themes: [pqc, 5g6g, privacy]

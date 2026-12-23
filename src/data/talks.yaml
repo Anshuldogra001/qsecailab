@@ -1,0 +1,19 @@
+# TALKS AND RESEARCH VISITS (shown on the lab head's profile page)
+# kind: talk | visit
+# date: YYYY-MM. For a visit over several months, also give `end`.
+
+- { id: t-2026-07-zhaw, kind: visit, date: 2026-07, place: ZHAW, country: Switzerland, title: Research visit and invited talk, detail: 18–22 July }
+- { id: t-2026-07-inria, kind: visit, date: 2026-07, place: Inria, country: France, title: Research visit and invited talk, detail: 16–17 July }
+- { id: t-2026-07-vub, kind: visit, date: 2026-07, place: VUB, country: Belgium, title: Research visit and invited talk, detail: 13–15 July }
+- { id: t-2025-08-iitr, kind: talk, date: 2025-08, place: IIT Roorkee, title: "Practical Implementation of Post-Quantum Cryptography with Quantum Key Distribution", detail: Invited lecture }
+- { id: t-2025-06-iitr, kind: talk, date: 2025-06, place: IIT Roorkee, title: Post-Quantum Cryptography, detail: Invited lecture }
+- { id: t-2025-06-iet, kind: talk, date: 2025-06, place: IET Lucknow, title: Invited talk }
+- { id: t-2025-04-tirupati, kind: talk, date: 2025-04, place: IIT Tirupati, title: "Building Tomorrow: Security in the Age of AI, Quantum and 6G", detail: Invited talk }
+- { id: t-2024-12-tcd, kind: talk, date: 2024-12, place: Trinity College Dublin, title: Invited talk }
+- { id: t-2024-12-aith, kind: talk, date: 2024-12, place: AITH Kanpur, title: Invited talk }
+- { id: t-2024-08-iitr, kind: talk, date: 2024-08, place: IIT Roorkee, title: "Securing the Future: AI, Privacy and Zero-Touch Networks", detail: Invited talk }
+- { id: t-2023-09-vub, kind: talk, date: 2023-09, place: VUB, country: Belgium, title: 6G Security, detail: Invited talk }
+- { id: v-2024-05-surrey, kind: visit, date: 2024-05, place: University of Surrey, country: United Kingdom, title: Research visit }
+- { id: v-2023-09-vub, kind: visit, date: 2023-09, end: 2023-11, place: VUB, country: Belgium, title: Research visit }
+- { id: v-2023-01-vub, kind: visit, date: 2023-01, place: VUB, country: Belgium, title: Research visit }
+- { id: v-2022-09-oulu, kind: visit, date: 2022-09, end: 2023-02, place: University of Oulu, country: Finland, title: Research visit }

@@ -1,0 +1,107 @@
+# PEOPLE
+# group: head | phd | ms | alumni
+# order: position within the group (lower first)
+# photo: optional, a file name inside src/assets/people/ (e.g. devanshi-goswami.jpg).
+#        Without a photo, a tile with the person's initials is shown.
+#        Only add photos the person has agreed to publish.
+# Optional: topic, note, institute, links (list of { label, url })
+
+- id: awaneesh-kumar-yadav
+  group: head
+  order: 1
+  name: Dr. Awaneesh Kumar Yadav
+  role: Lab head · Assistant Professor
+  institute: IIT (BHU) Varanasi
+  topic: Applied cryptography and network security
+  profile: true
+  photo: awaneesh-kumar-yadav.png
+
+- id: devanshi-goswami
+  group: phd
+  order: 1
+  name: Devanshi Goswami
+  role: PhD scholar
+  institute: IIT (BHU) Varanasi
+  note: Co-supervised, ongoing
+  photo: devanshi-goswami.jpeg
+
+- id: atifa-jaan
+  group: phd
+  order: 2
+  name: Atifa Jaan
+  role: PhD scholar
+  institute: IIT Ropar
+  note: Co-supervised, ongoing
+
+- id: gaurav-pandey
+  group: phd
+  order: 3
+  name: Gaurav Pandey
+  role: PhD scholar
+  institute: IIT Mandi
+  note: Co-supervised, ongoing
+  photo: gaurav-pandey.jpeg
+
+- id: narayan-dwarkanath-datye
+  group: phd
+  order: 4
+  name: Narayan Dwarkanath Datye
+  role: PhD scholar
+  institute: IIT Mandi
+  note: Co-supervised, ongoing
+  photo: narayan-dwarkanath-datye.jpeg
+
+- id: onkar-garg
+  group: ms
+  order: 1
+  name: Onkar Garg
+  role: MS (Research)
+  institute: IIT Mandi
+  topic: Post-Quantum Security
+  note: Thesis submitted
+  photo: onkar-garg.jpeg
+
+- id: abhinav-dogra
+  group: ms
+  order: 2
+  name: Abhinav Dogra
+  role: MS (Research)
+  institute: IIT Mandi
+  topic: AI and Post-Quantum Security
+  photo: abhinav-dogra.jpg
+
+- id: mitanshi
+  group: ms
+  order: 3
+  name: Mitanshi
+  role: MS (Research)
+  institute: IIT Mandi
+  topic: Federated Learning Security
+  photo: mitanshi.png
+
+- id: eshika-choudhary
+  group: alumni
+  order: 1
+  name: Eshika Choudhary
+  role: MTech, completed
+  institute: IIT Mandi
+  topic: 6G O-RAN Security
+  photo: eshika-choudhary.jpg
+
+- id: ganesh-pandit
+  group: alumni
+  order: 2
+  name: Ganesh Pandit
+  role: MTech, completed
+  institute: IIT Mandi
+  topic: Quantum Key Distribution
+  photo: ganesh-pandit.jpg
+
+- id: rahul-sood
+  group: alumni
+  order: 3
+  name: Rahul Sood
+  role: MTech, completed
+  institute: IIT Roorkee
+  topic: Post-Quantum Security
+  note: Co-supervised

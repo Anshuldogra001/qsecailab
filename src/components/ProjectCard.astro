@@ -1,0 +1,99 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  themeNames: Record<string, string>;
+  tone?: 'navy' | 'light';
+  headingLevel?: 'h3' | 'h2';
+  full?: boolean;
+}
+const { project, themeNames, tone = 'navy', headingLevel = 'h3', full = false } = Astro.props;
+const p = project.data;
+const Heading = headingLevel;
+const statusLabel = { ongoing: 'Ongoing', completed: 'Completed', awarded: 'Awarded' }[p.status];
+---
+
+<article class:list={['project', `project--${tone}`]} id={project.id}>
+  <div class="project__top">
+    <span class="project__funder">{p.funderShort}</span>
+    <span class:list={['project__status', `project__status--${p.status}`]}>{statusLabel}</span>
+  </div>
+  <Heading class="project__title">{p.title}</Heading>
+  <dl class="project__facts">
+    <div><dt>Role</dt><dd>{p.role}</dd></div>
+    {full && <div><dt>Funder</dt><dd>{p.funder}</dd></div>}
+    {p.scheme && <div><dt>Scheme</dt><dd>{p.scheme}</dd></div>}
+    {p.period && <div><dt>Period</dt><dd>{p.period}</dd></div>}
+    {p.host && <div><dt>Note</dt><dd>{p.host}</dd></div>}
+  </dl>
+  {
+    full && (
+      <ul class="chip-list" aria-label="Research themes">
+        {p.themes.map((t) => <li class="chip">{themeNames[t]}</li>)}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    height: 100%;
+    padding: clamp(1.4rem, 2.5vw, 1.8rem);
+    border-radius: var(--radius);
+  }
+  .project--navy {
+    background: var(--band-2);
+    border: 1px solid var(--on-navy-line);
+    color: var(--on-navy-2);
+  }
+  .project--light {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--text-2);
+    box-shadow: var(--shadow-sm);
+  }
+  .project__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .project__funder {
+    font-size: var(--fs-xs);
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .project--navy .project__funder { color: var(--cyan); }
+  .project--light .project__funder { color: var(--link); }
+  .project__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: 650;
+  }
+  .project__status--ongoing::before {
+    content: '';
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .project--navy .project__status { background: rgba(51, 228, 253, 0.12); color: var(--cyan); }
+  .project--navy .project__status--awarded { background: rgba(255, 255, 255, 0.1); color: var(--on-navy-2); }
+  .project--light .project__status { background: var(--theme-blue-soft); color: var(--theme-blue-ink); }
+  .project--light .project__status--awarded { background: var(--surface-2); color: var(--text-2); }
+  .project__title { font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.38; font-weight: 700; letter-spacing: -0.01em; }
+  .project--navy .project__title { color: #ffffff; }
+  .project__facts { display: grid; gap: 0.35rem; margin: auto 0 0; font-size: var(--fs-small); }
+  .project__facts div { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.75rem; }
+  .project__facts dt { font-weight: 600; }
+  .project--navy .project__facts dt { color: var(--on-navy-muted); }
+  .project--light .project__facts dt { color: var(--muted); }
+  .project__facts dd { margin: 0; }
+  @media (max-width: 420px) {
+    .project__facts div { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>

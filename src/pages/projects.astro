@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects, getThemeNames } from '../lib/data';
+import { url } from '../lib/url';
+
+const projects = await getProjects();
+const themeNames = await getThemeNames();
+---
+
+<BaseLayout
+  title="Projects"
+  description="Funded research projects of the QSecAI lab: quantum-safe authentication, PQC and QKD for 5G/6G networks, and automated cybersecurity assessment."
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">Projects</p>
+      <h1>Funded research</h1>
+      <p class="lead">
+        Projects in which the lab head, Dr. Awaneesh Kumar Yadav, is the principal or a joint investigator, with the
+        funding agency, role and status of each.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <ul class="projects">
+        {
+          projects.map((p) => (
+            <li>
+              <ProjectCard project={p} themeNames={themeNames} tone="light" headingLevel="h2" full />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="note muted">
+        Project positions are open under the ANRF project. <a href={url('/join/')}>How to apply</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .projects li { scroll-margin-top: calc(var(--header-h) + 1rem); }
+  @media (max-width: 767px) { .projects { grid-template-columns: 1fr; } }
+  .note { margin-top: var(--space-6); }
+</style>

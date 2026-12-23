@@ -1,0 +1,118 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PubItem from '../../components/PubItem.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getThemes, getThemeNames, getProjects } from '../../lib/data';
+import { getPublications, uniqueKeys } from '../../lib/publications';
+import { url } from '../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const themes = await getThemes();
+  return themes.map((t) => ({ params: { theme: t.id }, props: { theme: t } }));
+}) satisfies GetStaticPaths;
+
+const { theme } = Astro.props;
+const t = theme.data;
+const allPubs = await getPublications();
+const bibKeys = uniqueKeys(allPubs);
+// The theme's key paper first, then the rest newest first.
+const pubs = allPubs
+  .filter((p) => p.data.themes.includes(theme.id as never))
+  .sort((a, b) => Number(b.id === t.relatedPaper.id) - Number(a.id === t.relatedPaper.id));
+const projects = (await getProjects()).filter((p) => p.data.themes.includes(theme.id as never));
+const themeNames = await getThemeNames();
+const others = (await getThemes()).filter((x) => x.id !== theme.id);
+---
+
+<BaseLayout title={t.title} description={`${t.title}: ${t.summary}`}>
+  <section class:list={['page-head', 'theme-head', `theme-head--${t.color}`]}>
+    <div class="container">
+      <p class="eyebrow"><a href={url('/research/')}>Research</a> · Theme {String(t.order).padStart(2, '0')}</p>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.summary}</p>
+      <ul class="chip-list topics" aria-label="Topics">
+        {t.topics.map((x) => <li class="chip">{x}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  {
+    projects.length > 0 && (
+      <section class="section section--tight section--soft" aria-labelledby="projects-title">
+        <div class="container">
+          <h2 id="projects-title" class="sub-title">Related projects</h2>
+          <ul class="grid-2">
+            {projects.map((p) => (
+              <li>
+                <ProjectCard project={p} themeNames={themeNames} tone="light" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--tight" aria-labelledby="papers-title">
+    <div class="container">
+      <h2 id="papers-title" class="sub-title">
+        Related papers <span class="muted count">{pubs.length}</span>
+      </h2>
+      <ul class="pub-list">
+        {pubs.map((p) => <PubItem pub={p} bibKeys={bibKeys} badge={p.id === t.relatedPaper.id ? 'Key paper for this theme' : undefined} />)}
+      </ul>
+      <p class="more">
+        <a class="arrow-link" href={url(`/publications/?theme=${theme.id}`)}>Filter these in the full list <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--tight section--soft" aria-labelledby="other-title">
+    <div class="container">
+      <h2 id="other-title" class="sub-title">Other themes</h2>
+      <ul class="others">
+        {
+          others.map((o) => (
+            <li>
+              <a href={url(`/research/${o.id}/`)}>
+                <span class="muted">{String(o.data.order).padStart(2, '0')}</span> {o.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .theme-head { position: relative; }
+  .theme-head::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--theme-blue-edge); }
+  .theme-head--azure::before { background: var(--theme-azure-edge); }
+  .theme-head--violet::before { background: var(--theme-violet-edge); }
+  .theme-head--gold::before { background: var(--theme-gold-edge); }
+  .theme-head .eyebrow a { color: inherit; }
+  .topics { margin-top: var(--space-5); }
+  .sub-title { font-size: clamp(1.375rem, 2.2vw, 1.75rem); margin-bottom: var(--space-4); }
+  .count { font-weight: 500; font-size: 0.7em; }
+  .pub-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line-strong); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+  @media (max-width: 767px) { .grid-2 { grid-template-columns: 1fr; } }
+  .more { margin-top: var(--space-4); }
+  .others { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .others a {
+    display: flex;
+    gap: 0.6rem;
+    height: 100%;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .others a:hover { border-color: var(--link); color: var(--link); }
+  @media (max-width: 767px) { .others { grid-template-columns: 1fr; } }
+</style>

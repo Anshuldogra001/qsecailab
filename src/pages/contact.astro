@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { lab } from '../data/site';
+import { url } from '../lib/url';
+import { organizationLd } from '../lib/jsonld';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Contact the QSecAI lab at the Department of Computer Science and Engineering, IIT (BHU) Varanasi."
+  jsonLd={[organizationLd(Astro.site)]}
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">Contact</p>
+      <h1>Contact</h1>
+      <p class="lead">Email is the best way to reach the lab.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container contact">
+      <div class="card block">
+        <h2>Email</h2>
+        <p><a class="email" href={`mailto:${lab.email}`}>{lab.email}</a></p>
+        <p class="muted">Dr. Awaneesh Kumar Yadav, lab head</p>
+      </div>
+      <div class="card block">
+        <h2>Address</h2>
+        <address>{lab.addressLines.map((l) => <span>{l}</span>)}</address>
+        <p><a href={lab.mapUrl} rel="noopener">Open in OpenStreetMap</a></p>
+      </div>
+      <div class="card block">
+        <h2>Prospective students</h2>
+        <p>For PhD and project positions, see how to apply and what to send.</p>
+        <p><a href={url('/join/')}>Join the lab</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+  .block { padding: clamp(1.5rem, 3vw, 2rem); display: grid; gap: var(--space-3); align-content: start; }
+  .block h2 { font-size: 1.25rem; }
+  .block p { margin: 0; }
+  .email { font-size: 1.125rem; font-weight: 650; overflow-wrap: anywhere; }
+  address { display: grid; font-style: normal; color: var(--text-2); }
+</style>

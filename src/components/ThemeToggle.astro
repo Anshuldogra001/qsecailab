@@ -1,0 +1,69 @@
+---
+interface Props {
+  withLabel?: boolean;
+}
+const { withLabel = false } = Astro.props;
+---
+
+<button class:list={['theme-toggle', { 'theme-toggle--label': withLabel }]} type="button" aria-pressed="false" data-theme-toggle>
+  <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+  </svg>
+  <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"></path>
+  </svg>
+  <span class:list={[{ 'visually-hidden': !withLabel }]}>Dark theme</span>
+</button>
+
+<script>
+  const KEY = 'qsecai-theme';
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+
+  function sync() {
+    const dark = root.getAttribute('data-theme') === 'dark';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(dark)));
+  }
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(KEY, next); } catch { /* storage may be blocked */ }
+      sync();
+    }),
+  );
+  // Follow system changes unless the visitor has chosen a theme.
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(KEY); } catch { /* ignore */ }
+    if (!saved) {
+      root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+      sync();
+    }
+  });
+  sync();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .theme-toggle:hover { border-color: var(--text); }
+  .theme-toggle--label { padding: 0 1rem; border-radius: var(--radius-pill); font-weight: 600; }
+  .icon-sun { display: none; }
+  :global([data-theme='dark']) .icon-sun { display: block; }
+  :global([data-theme='dark']) .icon-moon { display: none; }
+  /* Without JavaScript the toggle cannot work, so hide it. */
+  :global(html:not(.js)) .theme-toggle { display: none; }
+</style>

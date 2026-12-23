@@ -1,0 +1,157 @@
+---
+import { getEntry } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HandshakeFigure from '../../components/HandshakeFigure.astro';
+import ThemeCard from '../../components/ThemeCard.astro';
+import ApplicationGrid from '../../components/ApplicationGrid.astro';
+import researchMap from '../../assets/brand/research-map.png';
+import { getThemes } from '../../lib/data';
+import { researchIntro, methods } from '../../data/research';
+import { url } from '../../lib/url';
+
+const themes = await getThemes();
+const related = Object.fromEntries(
+  await Promise.all(themes.map(async (t) => [t.id, await getEntry(t.data.relatedPaper)] as const)),
+);
+const mapLarge = await getImage({ src: researchMap, width: 1672, format: 'webp', quality: 85 });
+---
+
+<BaseLayout
+  title="Research"
+  description="QSecAI research: post-quantum cryptography, 5G/6G and network slicing security, AI for and of security, and privacy, identity and federated learning."
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">Research</p>
+      <h1>Research</h1>
+      <p class="lead">{researchIntro}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="hs-title">
+    <div class="container">
+      <HandshakeFigure id="hs" headingLevel="h2" />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="themes-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Themes</p>
+        <h2 id="themes-title">Four research themes</h2>
+        <p>Each theme page lists its topics and the related papers and projects.</p>
+      </div>
+      <div class="theme-grid">
+        {themes.map((t) => <ThemeCard theme={t} paper={related[t.id]} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="apps-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Application areas</p>
+        <h2 id="apps-title">Where it applies</h2>
+        <p>Settings our protocols and analyses are designed for. These are application areas of the research, not finished deployments.</p>
+      </div>
+      <ApplicationGrid />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="methods-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Methods and tools</p>
+        <h2 id="methods-title">How we work</h2>
+        <p>Protocols are proved secure with formal tools and built from classical, post-quantum and quantum primitives.</p>
+      </div>
+      <dl class="methods">
+        {
+          methods.map((m) => (
+            <div>
+              <dt>{m.title}</dt>
+              <dd>
+                <ul class="chip-list">
+                  {m.items.map((i) => <li class="chip mono-chip">{i}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="map-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Overview</p>
+        <h2 id="map-title">Research map</h2>
+        <p>The lab’s research areas on one page. Select the image to open it at full size.</p>
+      </div>
+      <figure class="map">
+        <a href={mapLarge.src} class="map__link">
+          <Picture
+            src={researchMap}
+            widths={[640, 960, 1280]}
+            sizes="(min-width: 1200px) 1160px, 100vw"
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            alt="Research map of the QSecAI lab. At the centre, the QSecAI emblem with the words Post-Quantum Security. Around it: AI × Security (AI for security, security of AI, generative AI and LLM security, agentic AI security); core technologies (PQC, QKD, cryptography, formal verification); system security and architectures (5G/6G security, network slicing, zero trust, O-RAN/SDN/NFV, edge/MEC, privacy and identity); federated learning and federated unlearning; and eight application areas from drones to the smart grid. Opens the full-size image."
+            loading="lazy"
+          />
+        </a>
+        <figcaption>
+          Research map (opens full size).
+          <details>
+            <summary>Text version of the map</summary>
+            <ul>
+              <li><strong>Core technologies:</strong> PQC (ML-KEM, ML-DSA, Falcon, SPHINCS+, HQC, BIKE, McEliece); QKD (BB84); cryptography (ECC, RSA, AES, hash functions); formal verification (Scyther, AVISPA, ProVerif).</li>
+              <li><strong>AI × Security:</strong> AI for security (detection, prediction, trust, adaptive response); security of AI (adversarial, poisoning, prompt injection, model theft); generative AI and LLM security; agentic AI security.</li>
+              <li><strong>System security and architectures:</strong> 5G/6G security (AKA/AKMA, slicing, O-RAN); network slicing (slice-specific, cross-slice); zero trust; O-RAN, SDN and NFV; edge and MEC security; privacy and identity (anonymity, unlinkability, perfect forward secrecy).</li>
+              <li><strong>Learning:</strong> federated learning and federated unlearning.</li>
+              <li><strong>Applications:</strong> UAV and drone security; vehicular security (C-ITS); industrial IoT; healthcare and IoMT; smart cities; maritime security; space and satellite networks; smart grid.</li>
+              <li><strong>Goals:</strong> quantum-safe authentication; quantum-safe key agreement; slice-specific PQC security; hybrid PQC–QKD; PQC with zero trust; resilient 6G security.</li>
+            </ul>
+          </details>
+        </figcaption>
+      </figure>
+      <p class="map__more"><a class="arrow-link" href={url('/publications/')}>Browse all publications <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+  @media (max-width: 767px) { .theme-grid { grid-template-columns: 1fr; } }
+  .methods {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+  }
+  .methods > div {
+    padding: var(--space-5);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .methods dt { margin-bottom: var(--space-3); font-weight: 700; font-size: 1.0625rem; }
+  .methods dd { margin: 0; }
+  .mono-chip { font-family: var(--font-mono); font-size: 0.78rem; }
+  @media (max-width: 767px) { .methods { grid-template-columns: 1fr; } }
+  .map { margin: 0; }
+  .map__link { display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line-strong); }
+  .map__link :global(img) { width: 100%; height: auto; }
+  .map figcaption { margin-top: var(--space-3); color: var(--muted); font-size: var(--fs-small); }
+  .map details { margin-top: var(--space-3); color: var(--text-2); }
+  .map summary { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--link); font-weight: 600; cursor: pointer; }
+  .map details ul { padding-left: 1.2em; }
+  .map details li + li { margin-top: 0.4em; }
+  .map__more { margin-top: var(--space-5); }
+</style>

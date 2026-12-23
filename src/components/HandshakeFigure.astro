@@ -1,0 +1,356 @@
+---
+// Interactive 5G-AKA sequence diagram. All wording comes from src/data/handshake.ts.
+// - Works without JavaScript: the switch is a radio group and CSS :has() shows
+//   the matching text. JavaScript only adds the arrow animation and a spoken update.
+// - Screen readers get the ordered list of steps (the SVG is decorative).
+// - On narrow screens the ordered list is shown instead of the diagram.
+import { lanes, steps, modes, figure, type Lane } from '../data/handshake';
+import { url } from '../lib/url';
+
+interface Props {
+  id?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { id = 'handshake', headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+
+const laneX: Record<Lane, number> = { ue: 150, sn: 480, hn: 810 };
+const laneName = Object.fromEntries(lanes.map((l) => [l.id, l.label])) as Record<Lane, string>;
+const Y0 = 160;
+const DY = 82;
+const H = Y0 + DY * (steps.length - 1) + 56;
+
+// Caption with [[linked phrases]]
+const captionParts = figure.caption.split(/(\[\[[^\]]+\]\])/).map((part) => {
+  const m = part.match(/^\[\[(.+)\]\]$/);
+  return m ? { link: true, text: m[1] } : { link: false, text: part };
+});
+const captionHref = url(`/publications/#${figure.captionLinkPaper}`);
+---
+
+<figure class="hs" id={id} aria-labelledby={`${id}-title`}>
+  <div class="hs__head">
+    <div>
+      <Heading class="hs__title" id={`${id}-title`}>{figure.title}</Heading>
+      <p class="hs__intro">{figure.intro}</p>
+    </div>
+    <fieldset class="hs__switch">
+      <legend>{figure.switchLabel}</legend>
+      <div class="hs__seg">
+        {
+          modes.map((m, i) => (
+            <label>
+              <input type="radio" name={`${id}-mode`} value={m.id} checked={i === 0} />
+              <span>{m.label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <!-- Diagram (wide screens) -->
+  <div class="hs__diagram" aria-hidden="true">
+    <svg viewBox={`0 0 960 ${H}`} role="presentation" focusable="false">
+      <defs>
+        <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+        </marker>
+      </defs>
+
+      <!-- Lanes -->
+      {
+        lanes.map((l) => (
+          <g class="hs-lane">
+            <rect x={laneX[l.id] - 125} y="14" width="250" height="72" rx="12" />
+            <text x={laneX[l.id]} y="45" text-anchor="middle" class="hs-lane__label">{l.label}</text>
+            <text x={laneX[l.id]} y="68" text-anchor="middle" class="hs-lane__sub">{l.sub}</text>
+            <line x1={laneX[l.id]} y1="96" x2={laneX[l.id]} y2={H - 10} class="hs-lifeline" />
+          </g>
+        ))
+      }
+
+      <!-- Messages -->
+      {
+        steps.map((s, i) => {
+          const y = Y0 + i * DY;
+          const x1 = laneX[s.from];
+          const x2 = laneX[s.to];
+          const dir = x2 > x1 ? 1 : -1;
+          const mid = (x1 + x2) / 2;
+          return (
+            <g class:list={['hs-msg', { 'hs-msg--changes': s.changes }]}>
+              {s.changes && <rect class="hs-hl" x="18" y={y - 42} width="924" height="74" rx="12" />}
+              <circle cx="46" cy={y - 4} r="14" class="hs-num" />
+              <text x="46" y={y + 1} text-anchor="middle" class="hs-num__t">{s.n}</text>
+              <line
+                class="hs-arrow"
+                x1={x1 + dir * 8}
+                y1={y}
+                x2={x2 - dir * 10}
+                y2={y}
+                marker-end={`url(#${id}-arrow)`}
+              />
+              <text x={mid} y={y - 14} text-anchor="middle" class="hs-msg__label">{s.label}</text>
+              {s.changes ? (
+                modes.map((m) => (
+                  <text x={mid} y={y + 24} text-anchor="middle" class="hs-msg__fields" data-show={m.id}>
+                    {s.fields} · {m.short}
+                  </text>
+                ))
+              ) : (
+                <text x={mid} y={y + 24} text-anchor="middle" class="hs-msg__fields">{s.fields}</text>
+              )}
+              {s.changes && (
+                <g class="hs-tag">
+                  <rect x="726" y={y - 20} width="200" height="32" rx="16" />
+                  <text x="826" y={y + 1} text-anchor="middle">{figure.changedLabel}</text>
+                </g>
+              )}
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+
+  <!-- Step list: the text equivalent, and the layout used on phones -->
+  <ol class="hs__steps">
+    {
+      steps.map((s) => (
+        <li class:list={{ 'is-changed': s.changes }}>
+          <span class="hs__steps-route">
+            {laneName[s.from]} <span aria-hidden="true">→</span>
+            <span class="visually-hidden">to</span> {laneName[s.to]}
+          </span>
+          <span class="hs__steps-label">{s.label}</span>
+          {s.fields && <code class="hs__steps-fields">{s.fields}</code>}
+          {s.changes &&
+            modes.map((m) => (
+              <span class="hs__steps-mode" data-show={m.id}>
+                {m.label} version: concealed with {m.concealment}.
+              </span>
+            ))}
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="hs__status" aria-live="polite">
+    {
+      modes.map((m) => (
+        <p data-show={m.id} class:list={['hs__status-item', { 'is-exposed': m.quantumExposed }]}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            {m.quantumExposed ? <path d="M8 11V7a4 4 0 0 1 7.6-1.7" /> : <path d="M8 11V7a4 4 0 0 1 8 0v4" />}
+          </svg>
+          <span>
+            <strong>{m.label}: step 1 uses {m.concealment}.</strong> {m.explanation}
+          </span>
+        </p>
+      ))
+    }
+  </div>
+
+  <figcaption class="hs__caption">
+    {captionParts.map((p) => (p.link ? <a href={captionHref}>{p.text}</a> : p.text))}
+  </figcaption>
+</figure>
+
+<script>
+  // Enhancement: animate the changed arrow and keep the spoken status short.
+  document.querySelectorAll<HTMLElement>('figure.hs').forEach((fig) => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    fig.querySelectorAll<HTMLInputElement>('.hs__switch input').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (reduce.matches) return;
+        fig.classList.remove('is-switching');
+        void fig.offsetWidth; // restart the animation
+        fig.classList.add('is-switching');
+      });
+    });
+  });
+</script>
+
+<style>
+  .hs {
+    --hs-accent: #b45309;          /* classical: exposed */
+    --hs-accent-soft: #fdf1e3;
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .hs:has(input[value='hybrid']:checked) { --hs-accent: #571ec8; --hs-accent-soft: #efe8fc; }
+  .hs:has(input[value='pq']:checked) { --hs-accent: #0b5dcc; --hs-accent-soft: #e7f0fd; }
+  :global(:root[data-theme='dark']) .hs { --hs-accent: #f5b041; --hs-accent-soft: #2d2212; }
+  :global(:root[data-theme='dark']) .hs:has(input[value='hybrid']:checked) { --hs-accent: #b9a0ff; --hs-accent-soft: #1e1a4d; }
+  :global(:root[data-theme='dark']) .hs:has(input[value='pq']:checked) { --hs-accent: #79bcff; --hs-accent-soft: #10264f; }
+
+  /* Mode-specific text: only the checked mode is shown (and read). */
+  [data-show] { display: none; }
+  .hs:has(input[value='classical']:checked) [data-show='classical'],
+  .hs:has(input[value='hybrid']:checked) [data-show='hybrid'],
+  .hs:has(input[value='pq']:checked) [data-show='pq'] { display: revert; }
+  .hs:has(input[value='classical']:checked) p[data-show='classical'],
+  .hs:has(input[value='hybrid']:checked) p[data-show='hybrid'],
+  .hs:has(input[value='pq']:checked) p[data-show='pq'] { display: flex; }
+
+  .hs__head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-5) var(--space-6);
+    align-items: start;
+    margin-bottom: var(--space-5);
+  }
+  .hs__title { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+  .hs__intro { margin: var(--space-2) 0 0; color: var(--text-2); max-width: 60ch; font-size: var(--fs-small); }
+
+  /* ---- Switch ---- */
+  .hs__switch { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .hs__switch legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hs__seg {
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+  }
+  .hs__seg label { position: relative; }
+  .hs__seg input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .hs__seg span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 1rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-small);
+    font-weight: 650;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .hs__seg label:hover span { color: var(--text); }
+  .hs__seg input:checked + span { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1.5px var(--hs-accent); }
+  .hs__seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* ---- Diagram ---- */
+  .hs__diagram svg { width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .hs-lane rect { fill: var(--surface-2); stroke: var(--line-strong); }
+  .hs-lane__label { fill: var(--text); font-size: 17px; font-weight: 700; }
+  .hs-lane__sub { fill: var(--muted); font-size: 13px; }
+  .hs-lifeline { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .hs-msg { color: var(--text-2); }
+  .hs-arrow { stroke: currentColor; stroke-width: 1.8; }
+  .hs-msg__label { fill: var(--text); font-size: 15.5px; font-weight: 600; }
+  .hs-msg__fields { fill: var(--muted); font-family: var(--font-mono); font-size: 13.5px; }
+  .hs-num { fill: var(--surface); stroke: var(--line-strong); }
+  .hs-num__t { fill: var(--text-2); font-size: 13px; font-weight: 700; }
+  .hs-msg--changes { color: var(--hs-accent); }
+  .hs-msg--changes .hs-arrow { stroke-width: 3; }
+  .hs-msg--changes .hs-msg__fields { fill: var(--hs-accent); font-weight: 600; }
+  .hs-msg--changes .hs-num { fill: var(--hs-accent); stroke: var(--hs-accent); }
+  .hs-msg--changes .hs-num__t { fill: var(--surface); }
+  .hs-hl { fill: var(--hs-accent-soft); transition: fill var(--dur) var(--ease); }
+  .hs-tag rect { fill: var(--surface); stroke: var(--hs-accent); }
+  .hs-tag text { fill: var(--hs-accent); font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em; }
+  .hs.is-switching .hs-msg--changes .hs-arrow {
+    stroke-dasharray: 340;
+    animation: hs-draw 650ms var(--ease) both;
+  }
+  @keyframes hs-draw {
+    from { stroke-dashoffset: 340; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* ---- Step list (text equivalent; visible on phones) ---- */
+  .hs__steps {
+    position: absolute;
+    width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    margin: 0; padding: 0;
+  }
+
+  /* ---- Status line ---- */
+  .hs__status { margin-top: var(--space-4); }
+  .hs__status-item {
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-left: 4px solid var(--hs-accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--hs-accent-soft);
+    color: var(--text);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+  }
+  .hs__status-item svg { flex: none; margin-top: 0.05rem; color: var(--hs-accent); }
+  .hs__caption { margin-top: var(--space-4); color: var(--muted); font-size: var(--fs-small); }
+
+  @media (max-width: 860px) {
+    .hs__head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 759px) {
+    .hs__diagram { display: none; }
+    .hs__seg { display: flex; width: 100%; }
+    .hs__seg label { flex: 1; }
+    .hs__seg span { justify-content: center; width: 100%; min-height: 44px; padding: 0 0.5rem; }
+    .hs__steps {
+      position: static;
+      width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
+      display: grid;
+      gap: 0.5rem;
+      list-style: none;
+      counter-reset: hs;
+    }
+    .hs__steps li {
+      position: relative;
+      display: grid;
+      gap: 0.15rem;
+      padding: 0.75rem 0.9rem 0.8rem 3.1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      counter-increment: hs;
+    }
+    .hs__steps li::before {
+      content: counter(hs);
+      position: absolute;
+      left: 0.8rem;
+      top: 0.8rem;
+      display: grid;
+      place-items: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .hs__steps li.is-changed { border-color: var(--hs-accent); background: var(--hs-accent-soft); }
+    .hs__steps li.is-changed::before { background: var(--hs-accent); border-color: var(--hs-accent); color: var(--surface); }
+    .hs__steps-route { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+    .hs__steps-label { font-weight: 650; line-height: 1.35; }
+    .hs__steps-fields { font-size: 0.82rem; color: var(--text-2); }
+    .hs__steps-mode { font-size: var(--fs-small); color: var(--text); margin-top: 0.2rem; }
+  }
+</style>

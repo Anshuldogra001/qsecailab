@@ -1,0 +1,327 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Carousel, { type Slide } from '../components/Carousel.astro';
+import HandshakeFigure from '../components/HandshakeFigure.astro';
+import ThemeCard from '../components/ThemeCard.astro';
+import PubItem from '../components/PubItem.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import TeamRow from '../components/TeamRow.astro';
+import ApplicationGrid from '../components/ApplicationGrid.astro';
+import { getPublications, uniqueKeys, typePlural, type PubType } from '../lib/publications';
+import { getThemes, getThemeNames, getProjects, getPeople, getInstitutions } from '../lib/data';
+import { join } from '../data/join';
+import { lab } from '../data/site';
+import { url } from '../lib/url';
+import { organizationLd } from '../lib/jsonld';
+
+const pubs = await getPublications();
+const bibKeys = uniqueKeys(pubs);
+const latest = pubs[0];
+const themes = await getThemes();
+const themeNames = await getThemeNames();
+const projects = await getProjects();
+const people = (await getPeople()).filter((p) => p.data.group !== 'alumni');
+const institutions = await getInstitutions();
+
+// ---- Featured carousel (3 slides, content from the data files) ----
+const sparc = projects.find((p) => p.id === 'sparc-zkp-pqc-qkd')!;
+const tifs = pubs.find((p) => p.id === 'J4')!;
+const slides: Slide[] = [
+  {
+    id: 'join',
+    tone: 'violet',
+    status: join.open ? 'Open' : undefined,
+    eyebrow: 'Join the lab',
+    title: join.headline,
+    subtitle: 'PhD students and research/project staff',
+    text: join.project,
+    link: { href: '/join/', label: 'How to apply' },
+    asideTitle: 'Areas',
+    chips: join.areas,
+  },
+  {
+    id: 'sparc',
+    tone: 'blue',
+    status: 'Ongoing',
+    eyebrow: `Funded project · ${sparc.data.funderShort}`,
+    title: 'PQC and QKD for 5G/6G networks',
+    text: sparc.data.title + '.',
+    link: { href: `/projects/#${sparc.id}`, label: 'See all projects' },
+    facts: [
+      { dt: 'Funder', dd: sparc.data.funder },
+      { dt: 'Role', dd: sparc.data.role },
+      { dt: 'Themes', dd: sparc.data.themes.map((t) => themeNames[t]).join(' · ') },
+    ],
+  },
+  {
+    id: 'tifs',
+    tone: 'navy',
+    eyebrow: 'Journal article · IEEE TIFS',
+    title: tifs.data.title,
+    subtitle: tifs.data.authors.join(', '),
+    text: 'A practical path for moving the 5G-AKA handshake to post-quantum security.',
+    link: { href: `/publications/#${tifs.id}`, label: 'View in publications' },
+    facts: [
+      { dt: 'Journal', dd: tifs.data.venue },
+      { dt: 'Volume and pages', dd: `vol. ${tifs.data.volume}, pp. ${tifs.data.pages}, ${tifs.data.year}` },
+      { dt: 'DOI', dd: tifs.data.doi!, mono: true },
+    ],
+  },
+];
+
+// ---- Latest publications: newest 6, and newest 6 of each type ----
+const types: PubType[] = ['journal', 'conference', 'chapter'];
+const sets: Record<string, Set<string>> = { all: new Set(pubs.slice(0, 6).map((p) => p.id)) };
+for (const t of types) sets[t] = new Set(pubs.filter((p) => p.data.type === t).slice(0, 6).map((p) => p.id));
+const shown = pubs.filter((p) => Object.values(sets).some((s) => s.has(p.id)));
+const filterTokens = (id: string) =>
+  Object.entries(sets)
+    .filter(([, s]) => s.has(id))
+    .map(([k]) => k)
+    .join(' ');
+
+const relatedPapers = Object.fromEntries(
+  await Promise.all(themes.map(async (t) => [t.id, await getEntry(t.data.relatedPaper)] as const)),
+);
+---
+
+<BaseLayout home jsonLd={[organizationLd(Astro.site)]}>
+  <Hero latest={latest} />
+
+  <Carousel slides={slides} label="Featured" />
+
+  <!-- Research themes -->
+  <section class="section" aria-labelledby="themes-title">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">Research</p>
+          <h2 id="themes-title">Research themes</h2>
+          <p class="themes-intro">
+            Four connected themes, all centred on one question: how do we keep networks and the systems that run on them
+            secure once quantum computers arrive?
+          </p>
+        </div>
+        <a class="btn btn--outline" href={url('/research/')}>All research</a>
+      </div>
+
+      <HandshakeFigure />
+
+      <div class="theme-grid">
+        {themes.map((t) => <ThemeCard theme={t} paper={relatedPapers[t.id]} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest publications -->
+  <section class="section section--soft pubs-home" aria-labelledby="pubs-title">
+    <div class="container pubs-home__grid">
+      <div class="pubs-home__side">
+        <p class="eyebrow">Publications</p>
+        <h2 id="pubs-title">Latest publications</h2>
+        <div class="filter-tabs" role="group" aria-label="Filter by type" data-home-filter hidden>
+          <button type="button" aria-pressed="true" data-filter="all">All</button>
+          {types.map((t) => <button type="button" aria-pressed="false" data-filter={t}>{typePlural[t]}</button>)}
+        </div>
+        <a class="btn btn--outline" href={url('/publications/')}>All {pubs.length} publications</a>
+      </div>
+      <ul class="pub-list" data-home-list>
+        {
+          shown.map((p) => (
+            <PubItem pub={p} bibKeys={bibKeys} attrs={{ 'data-in': filterTokens(p.id) }} hidden={!sets.all.has(p.id)} />
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Application areas -->
+  <section class="section" aria-labelledby="apps-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Application areas</p>
+        <h2 id="apps-title">Where it applies</h2>
+        <p>Settings our protocols and analyses are designed for. These are application areas of the research, not finished deployments.</p>
+      </div>
+      <ApplicationGrid />
+    </div>
+  </section>
+
+  <!-- Funded research -->
+  <section class="section band" aria-labelledby="projects-title">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">Projects</p>
+          <h2 id="projects-title">Funded research</h2>
+          <p>Projects in which the lab head is the principal or a joint investigator.</p>
+        </div>
+        <a class="btn btn--ghost-light" href={url('/projects/')}>All projects</a>
+      </div>
+      <ul class="project-grid">
+        {projects.map((p) => <li><ProjectCard project={p} themeNames={themeNames} /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="section section--soft" aria-labelledby="team-title">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">People</p>
+          <h2 id="team-title">Team</h2>
+        </div>
+        <a class="btn btn--outline" href={url('/team/')}>Meet the team</a>
+      </div>
+      <TeamRow people={people} label="Lab members" />
+      <div class="collab">
+        <h3 class="collab__title">Collaborating institutions</h3>
+        <p class="collab__list">
+          {institutions.map((inst, i) => <>{inst}{i < institutions.length - 1 && <span aria-hidden="true"> · </span>}</>)}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Join -->
+  <section class="section" aria-labelledby="join-title">
+    <div class="container">
+      <div class="join-cta">
+        <div>
+          <p class="eyebrow">Join the lab</p>
+          <h2 id="join-title">{join.headline}</h2>
+          <p>{join.summary} {join.project}</p>
+        </div>
+        <div class="join-cta__actions">
+          <a class="btn" href={url('/join/')}>How to apply</a>
+          <a class="btn btn--outline" href={`mailto:${lab.email}?subject=${encodeURIComponent(join.emailSubject)}`}>
+            Email {lab.email}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Filter buttons for "Latest publications" (enhancement; the list works without it).
+  const group = document.querySelector<HTMLElement>('[data-home-filter]');
+  const list = document.querySelector<HTMLElement>('[data-home-list]');
+  if (group && list) {
+    group.hidden = false;
+    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const f = b.dataset.filter!;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        list.querySelectorAll<HTMLElement>('.pub').forEach((li) => {
+          li.hidden = !(li.dataset.in || '').split(' ').includes(f);
+        });
+      }),
+    );
+  }
+</script>
+
+<style>
+  .themes-intro { max-width: 58ch; }
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  @media (max-width: 767px) { .theme-grid { grid-template-columns: 1fr; } }
+
+  .pubs-home__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: var(--space-7) clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .pubs-home__side {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+  .pubs-home__side .eyebrow { margin-bottom: calc(-1 * var(--space-3)); }
+  @media (max-width: 900px) {
+    .pubs-home__grid { grid-template-columns: 1fr; }
+    .pubs-home__side { position: static; }
+  }
+  .pub-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line-strong); }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    width: 100%;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .filter-tabs[hidden] { display: none; }
+  .filter-tabs button {
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: none;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .filter-tabs button:hover { color: var(--text); }
+  .filter-tabs button[aria-pressed='true'] { color: var(--text); border-bottom-color: var(--text); }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 767px) { .project-grid { grid-template-columns: 1fr; } }
+
+  .collab {
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line-strong);
+  }
+  .collab__title {
+    font-size: var(--fs-xs);
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+  .collab__list { margin: 0; color: var(--text-2); line-height: 1.8; }
+  @media (max-width: 767px) { .collab { grid-template-columns: 1fr; } }
+
+  .join-cta {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) auto;
+    gap: var(--space-6);
+    align-items: end;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(70% 120% at 100% 0%, var(--theme-violet-soft), transparent 60%),
+      var(--surface);
+  }
+  .join-cta h2 { font-size: clamp(1.75rem, 3vw, 2.375rem); }
+  .join-cta p:not(.eyebrow) { margin: var(--space-4) 0 0; color: var(--text-2); max-width: 58ch; }
+  .join-cta__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  @media (max-width: 900px) { .join-cta { grid-template-columns: 1fr; align-items: start; } }
+  @media (max-width: 480px) {
+    .join-cta__actions .btn { white-space: normal; text-align: center; }
+  }
+</style>
